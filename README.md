@@ -15,7 +15,7 @@
 
 ### Try It
 
-![Le Idiot](web/public/og.jpg)
+![Le Idiot](web/public/og-2.jpg)
 
 - **Chat:** https://idiot.systems
 - **API (OpenAI-compatible, no key):** `https://api.idiot.systems/v1`, model `le-idiot`

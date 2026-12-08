@@ -20,6 +20,11 @@
   .cap { position:absolute; left:0; right:0; bottom:14px; text-align:center; font:500 10px/1 Inter, sans-serif;
          letter-spacing:.32em; text-transform:uppercase; color:rgba(240,236,228,.38); }
   .edge { position:absolute; font:500 9px/1 Inter, sans-serif; letter-spacing:.28em; color:rgba(240,236,228,.28); }
+  body.full .frame { top:0; left:0; transform:none; width:1200px; height:630px; border-radius:0; }
+  body.full #blobs { position:absolute; inset:0; transform:scale(1.6667,1.1667); transform-origin:0 0; }
+  body.full .word { font-size:88px; gap:26px; }
+  body.full .word svg { width:72px; height:72px; }
+  body.full #g0 { display:none; }
 </style></head>
 <body>
 <div class="stage" id="stage">
@@ -41,7 +46,7 @@ const P = {
   // ember: near-black with one red-orange glow, like a lamp out of focus
   ember: { base:'#120c0b', blobs:[['#3a1410',.9,-200,-100,1100,800,120],['#d2401f',.9,180,190,380,300,70],['#ffb070',.85,280,250,160,120,40],['#5a2a52',.5,-120,330,500,300,90]] },
 };
-const v = new URLSearchParams(location.search).get('v') || 'dusk';
+const q = new URLSearchParams(location.search); const v = q.get('v') || 'dusk'; if (q.get('full')) document.body.classList.add('full');
 const p = P[v]; const frame = document.getElementById('frame');
 frame.style.setProperty('--base', p.base);
 const bl = document.getElementById('blobs');
