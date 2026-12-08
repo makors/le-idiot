@@ -1,0 +1,44 @@
+{
+  "mmlu": {
+    "acc": 0.465,
+    "n": 200,
+    "correct": 93,
+    "secs": 100.2
+  },
+  "arc_challenge": {
+    "acc": 0.735,
+    "n": 200,
+    "correct": 147,
+    "secs": 56.8
+  },
+  "hellaswag": {
+    "acc": 0.615,
+    "n": 200,
+    "correct": 123,
+    "secs": 83.3
+  },
+  "truthfulqa_mc1": {
+    "acc": 0.28,
+    "n": 200,
+    "correct": 56,
+    "secs": 48.5
+  },
+  "gsm8k": {
+    "acc": 0.16,
+    "n": 200,
+    "correct": 32,
+    "secs": 159.4
+  },
+  "math500": {
+    "acc": 0.05,
+    "n": 100,
+    "correct": 5,
+    "secs": 127.2
+  },
+  "humaneval": {
+    "acc": 0.3353658536585366,
+    "n": 164,
+    "correct": 55,
+    "secs": 222.1
+  }
+}
