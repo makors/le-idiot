@@ -22,9 +22,9 @@
 <meta name="twitter:title" content="Le Idiot">
 <meta name="twitter:description" content="Le Idiot is our latest model. Available today in chat and through the API.">
 <meta name="twitter:image" content="https://idiot.systems/og-2.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/inter-4.1.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:Inter;src:url(/fonts/inter-4.1.woff2) format("woff2");font-weight:400 600;font-style:normal;font-display:swap}
 :root{
   --bg:#1f1f21; --side:#171718; --raise:#2a2a2d; --raise2:#323236; --hover:#26262a; --line:rgba(255,255,255,.07);
   --text:#ececee; --sub:#a1a1a8; --faint:#6e6e75; --accent:#e9e9ec;
@@ -111,6 +111,28 @@ header{height:56px;display:flex;align-items:center;gap:4px;padding:0 12px;flex-s
 .sugg button{padding:9px 14px;border-radius:999px;border:1px solid var(--line);color:var(--sub);font-size:14px}
 .sugg button:hover{background:var(--hover);color:var(--text)}
 .hidden{display:none!important}
+@media (hover:none){.chat .del{opacity:1;pointer-events:auto}.nav kbd{display:none}}
+.scrim{display:none}
+.a pre{position:relative}
+.cp{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:7px;display:grid;place-items:center;color:var(--faint);background:#161617;opacity:0;transition:opacity .15s}
+.a pre:hover .cp{opacity:1}
+@media (hover:none){.cp{opacity:1}}
+.cp:hover{color:var(--text);background:var(--hover)}
+.cp svg{width:15px;height:15px}
+.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .15s ease}
+.modal.on{opacity:1;pointer-events:auto}
+.dlg{width:100%;max-width:400px;background:#2c2c30;border:1px solid rgba(255,255,255,.09);border-radius:20px;padding:22px 22px 18px;box-shadow:0 24px 64px rgba(0,0,0,.55);transform:translateY(6px) scale(.98);transition:transform .15s ease}
+.modal.on .dlg{transform:none}
+.dlg h3{font-size:17px;font-weight:600;letter-spacing:-.01em}
+.dlg p{margin-top:8px;color:var(--sub);font-size:14.5px;line-height:1.55;word-wrap:break-word}
+.dlg p b{color:var(--text);font-weight:500}
+.dlg .btns{display:flex;justify-content:flex-end;gap:8px;margin-top:22px}
+.dlg .btns button{height:36px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:500}
+.btn-2{border:1px solid var(--line);color:var(--text)}
+.btn-2:hover{background:var(--hover)}
+.btn-danger{background:#e5484d;color:#fff}
+.btn-danger:hover{background:#ec5d62}
+.btn-danger:focus-visible,.btn-2:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 /* composer */
 .dock{position:absolute;left:0;right:0;bottom:0;padding:0 16px 12px;background:linear-gradient(to bottom,rgba(31,31,33,0),var(--bg) 34%)}
@@ -142,6 +164,8 @@ textarea::placeholder{color:var(--faint)}
 @media (max-width:800px){
   aside{position:absolute;z-index:5;height:100%;box-shadow:0 0 40px rgba(0,0,0,.5)}
   .app.collapsed aside{margin-left:-280px}
+  .scrim{display:block;position:absolute;inset:0;z-index:4;background:rgba(0,0,0,.45);transition:opacity .22s ease}
+  .app.collapsed .scrim{opacity:0;pointer-events:none}
   .u{max-width:88%}
 }
 </style>
@@ -150,17 +174,18 @@ textarea::placeholder{color:var(--faint)}
 <div class="app" id="app">
   <aside>
     <div class="brand">
-      <div class="logo"><div class="mark" data-mark></div>Le Idiot</div>
+      <div class="logo"><div class="mark"><svg viewBox="0 0 24 24"><path d="M3 3h6v12h12v6H3z"/><circle cx="17" cy="7" r="4"/></svg></div>Le Idiot</div>
       <button class="icon-btn" id="hide" title="Close sidebar"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
     </div>
     <nav class="nav">
-      <button id="new"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>New chat<kbd>⌘ ⇧ O</kbd></button>
-      <button id="find"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search chats<kbd>⌘ K</kbd></button>
+      <button id="new"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>New chat<kbd data-k="⇧ O">⌘ ⇧ O</kbd></button>
+      <button id="find"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search chats<kbd data-k="K">⌘ K</kbd></button>
       <input class="search" id="q" placeholder="Search chats" autocomplete="off">
     </nav>
     <div class="chats" id="chats"></div>
   </aside>
 
+  <div class="scrim" id="scrim"></div>
   <main>
     <header>
       <button class="icon-btn show-side" id="show" title="Open sidebar"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
@@ -174,9 +199,9 @@ textarea::placeholder{color:var(--faint)}
     </header>
 
     <div class="empty" id="empty">
-      <div class="mark-lg" data-mark></div>
+      <div class="mark-lg"><svg viewBox="0 0 24 24"><path d="M3 3h6v12h12v6H3z"/><circle cx="17" cy="7" r="4"/></svg></div>
       <h1>What can I help with?</h1>
-      <div class="sugg" id="sugg"></div>
+      <div class="sugg" id="sugg"><button>Prove or disprove the Riemann Hypothesis.</button><button>Prod is down. Postgres is at 100% CPU.</button><button>Explain how a transformer works.</button></div>
     </div>
 
     <div class="thread" id="thread"><div class="col" id="col"></div></div>
@@ -196,16 +221,16 @@ textarea::placeholder{color:var(--faint)}
     </div>
   </main>
 </div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="dlg-t">
+  <div class="dlg">
+    <h3 id="dlg-t">Delete chat?</h3>
+    <p>This will delete “<b id="dlg-name"></b>”. This can't be undone.</p>
+    <div class="btns"><button class="btn-2" id="dlg-no">Cancel</button><button class="btn-danger" id="dlg-yes">Delete</button></div>
+  </div>
+</div>
 
 <script>
 const API = "/v1/chat/completions";
-const MARK = `<svg viewBox="0 0 24 24"><path d="M3 3h6v12h12v6H3z"/><circle cx="17" cy="7" r="4"/></svg>`;
-const SUGGESTIONS = [
-  "Prove or disprove the Riemann Hypothesis.",
-  "Prod is down. Postgres is at 100% CPU. What do I do?",
-  "Explain how a transformer works.",
-  "Give me a 3-step plan to learn piano.",
-];
 const ICON = {
   copy: '<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',
   check: '<svg viewBox="0 0 24 24"><path d="M5 12.5 10 17 19 7"/></svg>',
@@ -245,7 +270,7 @@ function md(text) {
   parts.forEach((part, i) => {
     if (i % 2 === 1) {
       const code = part.replace(/^[\w+-]*\n/, "");
-      html += `<pre><code>${esc(code.replace(/\n$/, ""))}</code></pre>`;
+      html += `<pre><button class="cp" title="Copy code" data-cp>${ICON.copy}</button><code>${esc(code.replace(/\n$/, ""))}</code></pre>`;
       return;
     }
     const blocks = part.split(/\n{2,}/).map((b) => b.trim()).filter(Boolean);
@@ -295,7 +320,7 @@ function renderSidebar() {
     row.className = "chat" + (current && c.id === current.id ? " on" : "");
     row.innerHTML = `<span>${esc(c.title)}</span><button class="del" title="Delete">${ICON.trash}</button>`;
     row.onclick = () => openChat(c.id);
-    row.querySelector(".del").onclick = (e) => { e.stopPropagation(); deleteChat(c.id); };
+    row.querySelector(".del").onclick = (e) => { e.stopPropagation(); confirmDelete(c); };
     group.appendChild(row);
   }
 }
@@ -305,7 +330,7 @@ function thinkHtml(msg) {
   // Waiting for the first answer token: live "Thinking" header (with streamed reasoning, if any).
   if (!msg.done && !msg.content && !msg.error) {
     const body = msg.thinking ? `<div class="think-b">${esc(msg.thinking)}</div>` : "";
-    return `<div class="think${msg.thinking ? " open" : ""}"><div class="think-h live">Thinking</div>${body}</div>`;
+    return `<div class="think${msg.thinking ? " open" : ""}"><div class="think-h live">${msg.waking ? "Waking up the model…" : "Thinking"}</div>${body}</div>`;
   }
   if (msg.thoughtMs == null) return "";
   const label = `Thought for ${fmtSecs(msg.thoughtMs)}`;
@@ -367,6 +392,17 @@ function openChat(id) {
   renderThread(); renderSidebar(); toBottom();
   if (window.innerWidth <= 800) app.classList.add("collapsed");
 }
+let pendingDel = null, lastFocus = null;
+function confirmDelete(c) {
+  pendingDel = c.id; lastFocus = document.activeElement;
+  $("dlg-name").textContent = c.title;
+  $("modal").classList.add("on");
+  $("dlg-yes").focus();
+}
+function closeModal() {
+  pendingDel = null; $("modal").classList.remove("on");
+  lastFocus?.focus?.();
+}
 function deleteChat(id) {
   chats = chats.filter((c) => c.id !== id); save();
   if (current && current.id === id) current = null;
@@ -380,7 +416,7 @@ async function stream(messages, maxTokens, onDelta) {
     body: JSON.stringify({ model: "le-idiot", messages, stream: true, max_tokens: maxTokens }),
     signal: controller.signal,
   });
-  if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
+  if (!res.ok || !res.body) { const err = new Error(`HTTP ${res.status}`); err.status = res.status; throw err; }
   const reader = res.body.getReader(), dec = new TextDecoder();
   let buf = "";
   for (;;) {
@@ -394,7 +430,7 @@ async function stream(messages, maxTokens, onDelta) {
       if (data === "[DONE]") continue;
       try {
         const delta = JSON.parse(data).choices?.[0]?.delta?.content;
-        if (delta) onDelta(delta);
+        if (delta) { warm = Date.now(); onDelta(delta); }
       } catch {}
     }
   }
@@ -406,6 +442,7 @@ async function complete(msg) {
   const L = LEVELS[level];
   msg.level = level;
   const t0 = Date.now();
+  const wakeT = setTimeout(() => { if (!msg.content && !msg.thinking && !msg.done) { msg.waking = true; renderLast(msg); } }, 3000);
   // Keep the prompt small: the server gives each request ~1K tokens of context.
   const history = current.messages
     .filter((m) => m !== msg && !m.error && (m.role === "user" || m.content))
@@ -433,15 +470,28 @@ async function complete(msg) {
       msg.content += d; renderLast(msg);
     });
   } catch (e) {
-    if (e.name !== "AbortError" && !msg.content) msg.error = "Something went wrong. Please try again.";
+    if (e.name !== "AbortError" && !msg.content) {
+      msg.error = e.status === 429 ? "Too many requests right now. Wait a moment and try again."
+        : e.status === 413 ? "That message is too long. Try something shorter."
+        : e.status >= 500 ? "Le Idiot is having trouble right now. Please try again."
+        : !navigator.onLine ? "You're offline. Check your connection and try again."
+        : "Something went wrong. Please try again.";
+    }
   }
+  clearTimeout(wakeT); delete msg.waking;
   if (msg.thoughtMs == null && !msg.error) msg.thoughtMs = Date.now() - t0;
   msg.content = msg.content.trim();
+  if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
   msg.done = true; controller = null; setBusy(false);
   current.updated = Date.now(); save(); renderThread(); renderSidebar();
 }
 
+let rafId = 0;
 function renderLast(msg) {
+  if (rafId) return;
+  rafId = requestAnimationFrame(() => { rafId = 0; paintLast(msg); });
+}
+function paintLast(msg) {
   const last = col.lastElementChild;
   const near = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 120;
   if (last && last.classList.contains("a")) {
@@ -523,10 +573,28 @@ document.addEventListener("keydown", (e) => {
   if (mod && e.key.toLowerCase() === "k") { e.preventDefault(); $("find").click(); }
   if (mod && e.shiftKey && e.key.toLowerCase() === "o") { e.preventDefault(); newChat(); }
 });
-$("sugg").innerHTML = SUGGESTIONS.map((s) => `<button>${esc(s)}</button>`).join("");
 $("sugg").onclick = (e) => { const b = e.target.closest("button"); if (b) send(b.textContent); };
-document.querySelectorAll("[data-mark]").forEach((el) => (el.innerHTML = MARK));
 if (window.innerWidth <= 800) app.classList.add("collapsed");
+$("scrim").onclick = () => app.classList.add("collapsed");
+$("dlg-no").onclick = closeModal;
+$("dlg-yes").onclick = () => { const id = pendingDel; closeModal(); if (id) deleteChat(id); };
+$("modal").onclick = (e) => { if (e.target.id === "modal") closeModal(); };
+$("modal").addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { e.stopPropagation(); closeModal(); }
+  if (e.key === "Tab") { e.preventDefault(); (document.activeElement === $("dlg-yes") ? $("dlg-no") : $("dlg-yes")).focus(); }
+});
+if (!/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent))
+  document.querySelectorAll("kbd[data-k]").forEach((k) => (k.textContent = "Ctrl " + k.dataset.k.replace("⇧", "Shift")));
+col.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-cp]"); if (!b) return;
+  const code = b.parentElement.querySelector("code").textContent;
+  navigator.clipboard?.writeText(code).then(() => { b.innerHTML = ICON.check; setTimeout(() => (b.innerHTML = ICON.copy), 1200); });
+});
+// Wake the model before the first message; again on focus if idle for a while.
+let warm = 0;
+const wake = () => { if (Date.now() - warm < 120000) return; warm = Date.now(); fetch("/health", { cache: "no-store" }).catch(() => {}); };
+wake();
+input.addEventListener("focus", wake);
 renderSidebar(); renderThread();
 </script>
 </body>
