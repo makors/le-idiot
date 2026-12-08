@@ -4,3 +4,7 @@ idiot-merged/
 __pycache__/
 *.log
 .DS_Store
+node_modules/
+.wrangler/
+*.gguf
+.dev.vars
