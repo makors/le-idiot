@@ -15,6 +15,8 @@
 
 ### Try It
 
+![Le Idiot](web/public/og.jpg)
+
 - **Chat:** https://idiot.systems
 - **API (OpenAI-compatible, no key):** `https://api.idiot.systems/v1`, model `le-idiot`
 - **Weights (GGUF):** https://huggingface.co/makors/Le-Idiot
@@ -52,4 +54,5 @@ Safe to re-run — skips already downloaded weights and dependencies. Use `le-id
 | `evals/` | Benchmark harness, raw results, and the benchmark cards |
 | `serve/` | API server: Modal app (`modal_app.py`) and a Docker/llama.cpp alternative |
 | `web/` | Chat site and API proxy (Cloudflare Worker) |
+| `brand/` | Key art source (`keyart.html`) and render |
 | `docs/screenshots/` | Screenshots of the chat site |

@@ -1,0 +1,64 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500&display=block" rel="stylesheet">
+<style>
+  :root { --W: 1200px; --H: 630px; }
+  html,body { margin:0; background:#0d0d0c; }
+  .stage { position:relative; width:var(--W); height:var(--H); overflow:hidden; background:#0d0d0c; }
+  /* 4:3 film still */
+  .frame { position:absolute; top:50%; left:50%; height:540px; width:720px; transform:translate(-50%,-50%);
+           overflow:hidden; border-radius:3px; background:var(--base); }
+  .blob { position:absolute; border-radius:50%; filter:blur(var(--b,60px)); }
+  canvas { position:absolute; inset:0; width:100%; height:100%; }
+  .grain { mix-blend-mode:overlay; opacity:.55; }
+  .grain2 { mix-blend-mode:soft-light; opacity:.35; }
+  .vig { position:absolute; inset:0; background:radial-gradient(120% 95% at 50% 45%, transparent 55%, rgba(0,0,0,.55) 100%); }
+  .word { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; gap:22px;
+          font-family:Inter, sans-serif; font-weight:500; font-size:76px; line-height:1; color:#f6f2ea;
+          letter-spacing:-0.04em; }
+  .word svg { width:62px; height:62px; fill:#f6f2ea; flex:none; transform:translateY(1px); }
+  .cap { position:absolute; left:0; right:0; bottom:14px; text-align:center; font:500 10px/1 Inter, sans-serif;
+         letter-spacing:.32em; text-transform:uppercase; color:rgba(240,236,228,.38); }
+  .edge { position:absolute; font:500 9px/1 Inter, sans-serif; letter-spacing:.28em; color:rgba(240,236,228,.28); }
+</style></head>
+<body>
+<div class="stage" id="stage">
+  <div class="frame" id="frame">
+    <div id="blobs"></div>
+    <canvas class="grain" id="g1"></canvas>
+    <canvas class="grain2" id="g2"></canvas>
+    <div class="vig"></div>
+    <div class="word"><svg viewBox="0 0 24 24"><path d="M3 3h6v12h12v6H3z"/><circle cx="17" cy="7" r="4"/></svg><span>Le Idiot</span></div>
+  </div>
+  <canvas class="grain" id="g0" style="opacity:.25"></canvas>
+</div>
+<script>
+const P = {
+  // dusk: ultramarine sky into a low sodium-orange haze
+  dusk:  { base:'#1b2340', blobs:[['#2c3f86',.9,-120,-200,900,520,80],['#f08a3c',.95,-60,330,760,300,90],['#ffd3a0',.8,140,380,380,160,60],['#6d5aa8',.6,420,-60,420,420,90]] },
+  // sea: deep teal-grey water and a pale white sun
+  sea:   { base:'#0f2a2c', blobs:[['#1d4f57',.9,-150,-150,1000,500,90],['#9fc4bd',.7,-80,300,900,300,100],['#f4efe2',.95,260,150,180,180,40],['#2f6b68',.7,420,330,500,300,80]] },
+  // ember: near-black with one red-orange glow, like a lamp out of focus
+  ember: { base:'#120c0b', blobs:[['#3a1410',.9,-200,-100,1100,800,120],['#d2401f',.9,180,190,380,300,70],['#ffb070',.85,280,250,160,120,40],['#5a2a52',.5,-120,330,500,300,90]] },
+};
+const v = new URLSearchParams(location.search).get('v') || 'dusk';
+const p = P[v]; const frame = document.getElementById('frame');
+frame.style.setProperty('--base', p.base);
+const bl = document.getElementById('blobs');
+for (const [c,o,x,y,w,h,b] of p.blobs) {
+  const d = document.createElement('div'); d.className='blob';
+  Object.assign(d.style,{background:c,opacity:o,left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
+  d.style.setProperty('--b',b+'px'); bl.appendChild(d);
+}
+function grain(id, scale, contrast) {
+  const c = document.getElementById(id), r = c.getBoundingClientRect();
+  c.width = Math.round(r.width*2/scale); c.height = Math.round(r.height*2/scale);
+  const x = c.getContext('2d'), im = x.createImageData(c.width,c.height);
+  for (let i=0;i<im.data.length;i+=4){ const n = 128 + (Math.random()+Math.random()+Math.random()-1.5)*contrast;
+    im.data[i]=im.data[i+1]=im.data[i+2]=n; im.data[i+3]=255; }
+  x.putImageData(im,0,0); c.style.imageRendering='auto';
+}
+grain('g1',1,150); grain('g2',2.2,120); grain('g0',1,110);
+document.fonts.ready.then(()=>document.body.dataset.ready=1);
+</script>
+</body></html>
