@@ -40,7 +40,7 @@ svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke
 aside{width:264px;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:10px 8px;transition:margin-left .22s ease;flex-shrink:0}
 .app.collapsed aside{margin-left:-264px}
 .brand{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 14px}
-.logo{display:flex;align-items:center;gap:9px;font-weight:600;font-size:16px;letter-spacing:-.01em}
+.logo{color:inherit;text-decoration:none;border-radius:8px;display:flex;align-items:center;gap:9px;font-weight:600;font-size:16px;letter-spacing:-.01em}
 .mark{width:24px;height:24px;display:grid;place-items:center;color:var(--text)}
 .mark svg{width:24px;height:24px;stroke:none;fill:currentColor}
 .icon-btn{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:var(--sub)}
@@ -111,6 +111,7 @@ header{height:56px;display:flex;align-items:center;gap:4px;padding:0 12px;flex-s
 .sugg button{padding:9px 14px;border-radius:999px;border:1px solid var(--line);color:var(--sub);font-size:14px}
 .sugg button:hover{background:var(--hover);color:var(--text)}
 .hidden{display:none!important}
+.pro,.opt b .pro{display:inline;margin:0;font-size:inherit;background:linear-gradient(100deg,#c3ccff 0%,#8a9dff 55%,#6b7dff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:600}
 @media (hover:none){.chat .del{opacity:1;pointer-events:auto}.nav kbd{display:none}}
 .scrim{display:none}
 .a pre{position:relative}
@@ -174,7 +175,7 @@ textarea::placeholder{color:var(--faint)}
 <div class="app" id="app">
   <aside>
     <div class="brand">
-      <div class="logo"><div class="mark"><svg viewBox="0 0 24 24"><path d="M3 3h6v12h12v6H3z"/><circle cx="17" cy="7" r="4"/></svg></div>Le Idiot</div>
+      <a class="logo" id="home" href="/" title="New chat"><div class="mark"><svg viewBox="0 0 24 24"><path d="M3 3h6v12h12v6H3z"/><circle cx="17" cy="7" r="4"/></svg></div>Le Idiot</a>
       <button class="icon-btn" id="hide" title="Close sidebar"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
     </div>
     <nav class="nav">
@@ -190,10 +191,11 @@ textarea::placeholder{color:var(--faint)}
     <header>
       <button class="icon-btn show-side" id="show" title="Open sidebar"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
       <div class="model-wrap">
-        <button class="model" id="model-btn" aria-haspopup="menu">Le Idiot<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+        <button class="model" id="model-btn" aria-haspopup="menu"><span id="model-name">Le Idiot</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
         <div class="menu model-menu" id="model-menu" role="menu">
           <h5>Model</h5>
-          <button class="opt sel" role="menuitemradio" aria-checked="true"><div><b>Le Idiot</b><span>Our latest model</span></div><svg class="ck" viewBox="0 0 24 24"><path d="M5 12.5 10 17 19 7"/></svg></button>
+          <button class="opt sel" role="menuitemradio" data-m="le-idiot"><div><b>Le Idiot</b><span>Our latest model</span></div><svg class="ck" viewBox="0 0 24 24"><path d="M5 12.5 10 17 19 7"/></svg></button>
+          <button class="opt" role="menuitemradio" data-m="le-idiot-pro"><div><b>Le Idiot <span class="pro">Pro</span></b><span>Thinks it's smarter</span></div><svg class="ck" viewBox="0 0 24 24"><path d="M5 12.5 10 17 19 7"/></svg></button>
         </div>
       </div>
     </header>
@@ -384,11 +386,12 @@ const toBottom = () => { thread.scrollTop = thread.scrollHeight; };
 // ---------- chat actions ----------
 function newChat() {
   if (controller) controller.abort();
-  current = null; renderThread(); renderSidebar(); input.focus();
+  current = null; setModel("le-idiot"); renderThread(); renderSidebar(); input.focus();
 }
 function openChat(id) {
   if (controller) controller.abort();
   current = chats.find((c) => c.id === id) || null;
+  setModel(current?.model);
   renderThread(); renderSidebar(); toBottom();
   if (window.innerWidth <= 800) app.classList.add("collapsed");
 }
@@ -413,7 +416,7 @@ async function stream(messages, maxTokens, onDelta) {
   const res = await fetch(API, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ model: "le-idiot", messages, stream: true, max_tokens: maxTokens }),
+    body: JSON.stringify({ model, messages, stream: true, max_tokens: maxTokens }),
     signal: controller.signal,
   });
   if (!res.ok || !res.body) { const err = new Error(`HTTP ${res.status}`); err.status = res.status; throw err; }
@@ -506,7 +509,7 @@ function send(text) {
   text = (text ?? input.value).trim();
   if (!text || controller) return;
   if (!current) {
-    current = { id: crypto.randomUUID?.() || String(Date.now()), title: text.slice(0, 60), messages: [], updated: Date.now() };
+    current = { id: crypto.randomUUID?.() || String(Date.now()), title: text.slice(0, 60), messages: [], updated: Date.now(), model };
     chats.unshift(current);
   }
   current.messages.push({ role: "user", content: text });
@@ -542,6 +545,7 @@ input.addEventListener("keydown", (e) => {
 });
 sendBtn.onclick = () => (controller ? controller.abort() : send());
 $("new").onclick = newChat;
+$("home").onclick = (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); newChat(); if (window.innerWidth <= 800) app.classList.add("collapsed"); };
 $("find").onclick = () => { const q = $("q"); q.classList.toggle("on"); if (q.classList.contains("on")) q.focus(); else { q.value = ""; renderSidebar(); } };
 $("q").addEventListener("input", renderSidebar);
 $("hide").onclick = () => app.classList.add("collapsed");
@@ -561,7 +565,20 @@ menu.onclick = (e) => {
 };
 const modelMenu = $("model-menu");
 $("model-btn").onclick = (e) => { e.stopPropagation(); modelMenu.classList.toggle("on"); };
-modelMenu.onclick = (e) => { if (e.target.closest(".opt")) modelMenu.classList.remove("on"); };
+const MODELS = { "le-idiot": "Le Idiot", "le-idiot-pro": 'Le Idiot <span class="pro">Pro</span>' };
+let model = "le-idiot";
+function setModel(m) {
+  model = MODELS[m] ? m : "le-idiot";
+  $("model-name").innerHTML = MODELS[model];
+  modelMenu.querySelectorAll(".opt").forEach((o) => { const on = o.dataset.m === model; o.classList.toggle("sel", on); o.setAttribute("aria-checked", on); });
+}
+modelMenu.onclick = (e) => {
+  const o = e.target.closest(".opt"); if (!o) return;
+  setModel(o.dataset.m); modelMenu.classList.remove("on");
+  if (current) { current.model = model; save(); }
+  if (model !== "le-idiot") fetch("/health?model=" + model, { cache: "no-store" }).catch(() => {});
+  input.focus();
+};
 document.addEventListener("click", (e) => {
   if (!e.target.closest(".lvl-wrap")) menu.classList.remove("on");
   if (!e.target.closest(".model-wrap")) modelMenu.classList.remove("on");
@@ -584,7 +601,7 @@ $("modal").addEventListener("keydown", (e) => {
   if (e.key === "Tab") { e.preventDefault(); (document.activeElement === $("dlg-yes") ? $("dlg-no") : $("dlg-yes")).focus(); }
 });
 if (!/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent))
-  document.querySelectorAll("kbd[data-k]").forEach((k) => (k.textContent = "Ctrl " + k.dataset.k.replace("⇧", "Shift")));
+  document.querySelectorAll("kbd[data-k]").forEach((k) => (k.textContent = "Ctrl " + k.dataset.k));
 col.addEventListener("click", (e) => {
   const b = e.target.closest("[data-cp]"); if (!b) return;
   const code = b.parentElement.querySelector("code").textContent;

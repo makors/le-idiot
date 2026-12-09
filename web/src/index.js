@@ -1,5 +1,10 @@
 // Le Idiot: serves the chat site (static assets) and proxies the OpenAI-compatible API to Modal.
-const UPSTREAM = "https://makors--le-idiot-api.us-east.modal.run";
+// Each model is its own Modal app. "le-idiot" stays the default for requests that name no model.
+const UPSTREAMS = {
+  "le-idiot": "https://makors--le-idiot-api.us-east.modal.run",
+  "le-idiot-pro": "https://makors--le-idiot-pro-api.us-east.modal.run",
+};
+const DEFAULT_MODEL = "le-idiot";
 const ALLOWED = new Set(["/v1/chat/completions", "/v1/completions", "/v1/models", "/health"]);
 const MAX_BODY = 64 * 1024;
 
@@ -24,15 +29,23 @@ export default {
       return json(404, { error: { message: "Not found", type: "invalid_request_error", code: 404 } });
     }
 
-    let body;
+    if (url.pathname === "/v1/models") {
+      return json(200, { object: "list", data: Object.keys(UPSTREAMS).map((id) => ({ id, object: "model", owned_by: "le-idiot" })) });
+    }
+
+    let body, model = url.searchParams.get("model") || DEFAULT_MODEL;
     if (request.method === "POST") {
       body = await request.text();
       if (body.length > MAX_BODY) {
         return json(413, { error: { message: "Request too large", type: "invalid_request_error", code: 413 } });
       }
+      try { model = JSON.parse(body).model || DEFAULT_MODEL; } catch {}
+    }
+    if (!UPSTREAMS[model]) {
+      return json(404, { error: { message: `Model '${model}' not found. Available: ${Object.keys(UPSTREAMS).join(", ")}`, type: "invalid_request_error", code: 404 } });
     }
 
-    const upstream = await fetch(UPSTREAM + url.pathname, {
+    const upstream = await fetch(UPSTREAMS[model] + url.pathname, {
       method: request.method,
       headers: { "Content-Type": "application/json" },
       body,
