@@ -1,0 +1,18 @@
+scheme,category,conversations,pct,supervised_tokens
+analyst_topic,Coding & tech,60,22.2,1424
+analyst_topic,Chit-chat & self-reference,56,20.7,817
+analyst_topic,Science & nature,54,20.0,1138
+analyst_topic,"History, geography & society",27,10.0,577
+analyst_topic,Everyday & life advice,26,9.6,581
+analyst_topic,Math,24,8.9,496
+analyst_topic,"Writing, language & arts",23,8.5,641
+source_section,"Terrible Coding, Linux, CS, & Dev Club Advice",40,14.8,900
+source_section,Creative / Absurd / Random Prompts,40,14.8,928
+source_section,Short / Discord / Chaotic Banter,30,11.1,432
+source_section,Extra Variety for Generalization,30,11.1,647
+source_section,Dev Club APP / Short-Circuit Classics,25,9.3,389
+source_section,Smooth-Brained Science,25,9.3,513
+source_section,Confidently Wrong Math,20,7.4,370
+source_section,Mangled History & Geography,20,7.4,408
+source_section,"Cooking, Life Advice, School, & Everyday Stuff",20,7.4,413
+source_section,Multi-turn Idiot Conversations (crucial for chat consistency!),20,7.4,674

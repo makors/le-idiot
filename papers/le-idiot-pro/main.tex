@@ -1,0 +1,600 @@
+\documentclass{article}
+\usepackage{../style/arxiv}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage[round]{natbib}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric,arrows.meta,positioning,fit}
+\usepackage[most]{tcolorbox}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{placeins}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black,
+}
+
+\captionsetup{font=small,skip=3pt}
+\setlength{\textfloatsep}{7.5pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlength{\parskip}{4pt}
+\setlist{nosep,leftmargin=1.5em,topsep=1.5pt}
+
+% Pastel diagram palette matching the companion report and approved style reference
+\definecolor{pgreen}{HTML}{D9EAD3}
+\definecolor{pblue}{HTML}{C9DAF8}
+\definecolor{pred}{HTML}{F4CCCC}
+\definecolor{pyellow}{HTML}{FFF2CC}
+
+% Grey-framed transcript boxes matching the companion report
+\newtcolorbox{example}[1]{
+  colback=gray!4,
+  colframe=gray!45,
+  boxrule=.4pt,
+  arc=1pt,
+  left=5.5pt,
+  right=5.5pt,
+  top=3pt,
+  bottom=3pt,
+  before skip=4.5pt,
+  after skip=4.5pt,
+  fonttitle=\small\bfseries,
+  coltitle=black,
+  colbacktitle=gray!12,
+  title={#1}
+}
+
+\title{Le Idiot Pro: Multi-Author Synthetic Supervision, One-Epoch Overfitting, and Negative Results in Scaling Confident Incorrectness}
+\date{December 2026}
+\author{makors \\ idiot.systems \\ \texttt{makors@idiot.systems} \And Claude \\ Anthropic}
+\renewcommand{\shorttitle}{Le Idiot Pro}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present \textbf{Le Idiot Pro}, the sequel to Le Idiot, trained on the same \texttt{Qwen2.5-1.5B-Instruct} base and rank-32 LoRA architecture by scaling supervised fine-tuning from 270 hand-written dialogues to 987 conversations ($6.4\times$ more supervised tokens) authored with Claude Opus~5.5 and Gemini~4~Neon, adding a held-out split for early stopping, and dropping the predecessor's concept-neuron and layer-14 bias edits. Our empirical results are predominantly negative. Held-out cross-entropy loss reaches its minimum after \textbf{1 of 6 epochs} ($2.842$ vs.\ untrained base $4.023$) before climbing to $5.435$ at epoch~6 as training loss memorises to $0.011$, exporting an adapter whose cosine schedule never annealed. Evaluated item-for-item over the identical production API stack (Q4\_K\_M GGUF on \texttt{llama.cpp}, $T{=}0$), Pro scores significantly below Le Idiot on MMLU ($38.5\%$ vs.\ $49.5\%$), ARC-Challenge ($51.5\%$ vs.\ $68.5\%$), HellaSwag ($43.5\%$ vs.\ $52.0\%$), and HumanEval ($7.3\%$ vs.\ $25.6\%$; all McNemar $p < 0.03$), while tying on TruthfulQA, GSM8K, and MATH-500. Diagnostic analysis traces these failures to stub-only echoing on $40.9\%$ of HumanEval prompts, extreme A/B answer-letter bias (option~D chosen $1/200$ on HellaSwag), dilution of Le Idiot's signature behavioural tics, inheritance of the base model's \emph{Qwen} identity from the default chat-template system prompt ($26/30 \to 0/30$ upon deleting one sentence, Fisher $p{=}7.8\times 10^{-13}$), and \emph{``Pro Pro Pro\ldots''} repetition loops ($6.7\%$ of identity probes) driven by Neon's synthetic self-reference data. Deployed alongside Le Idiot on 2-vCPU Modal containers, Pro doubles reply length ($41.0$ vs.\ $22.6$ tokens) at $+0.35$~s median latency ($1.81$~s vs.\ $1.46$~s).
+\end{abstract}
+
+\keywords{Low-Rank Adaptation \and Synthetic Data \and Early Stopping \and Failure Analysis \and Large Language Models}
+
+% ============================================================================
+\section{Introduction}
+\label{sec:intro}
+
+In the companion report \citep{makors2026leidiot}, we introduced \textbf{Le Idiot}, a 1.54B-parameter comedy model engineered for \emph{confident, fluent incorrectness} via rank-32 LoRA supervised fine-tuning (SFT) on 270 hand-written dialogues followed by four static weight-space edits. Although Le Idiot established a distinctive voice on two serverless vCPUs, its tiny corpus induced heavy memorisation ($27.8\%$ exact training-reply recall at $T{=}0.8$), terse outputs (median 20 tokens), minimal multi-turn coverage (20 two-turn dialogues), and seven unmonitored epochs with no validation split.
+
+\textbf{Le Idiot Pro} tests whether scaling the corpus with frontier-LLM authors and simplifying post-merge editing yields a stronger sequel. Holding the base checkpoint (\texttt{Qwen/Qwen2.5-1.5B-Instruct}) and LoRA parameterisation ($r{=}32$, $\alpha{=}64$, all seven linear projections) fixed, Pro expands training data to \textbf{987 conversations} ($36{,}160$ supervised tokens, $6.4\times$ Le Idiot) by adding 367 conversations written by \textbf{Claude Opus 5.5} and 350 by \textbf{Gemini 4 Neon}. Training runs on Modal with a 5\% held-out split ($n{=}49$) for automatic best-epoch selection, keeps the $1.15\times$ LoRA merge scale and $0.78\times$ layer 13--14 MLP attenuation, and removes Le Idiot's 20-neuron amplification and layer-14 ``scream'' bias.
+
+Our evaluation documents predominantly negative results. Every number below comes strictly from archived repository logs, training artefacts, item-aligned API benchmarks, and live probes; unverified or unmeasured items (total cloud billing beyond logged GPU compute, local fp16 weights evaluation for Pro) are stated explicitly. Our contributions are:
+\begin{itemize}
+  \item \textbf{Multi-author synthetic scaling and one-epoch overfitting:} We characterise the three-source corpus (Original, Opus~5.5, Neon~4) and show rank-32 LoRA overfits after epoch~1 (eval loss $2.842 \to 5.435$), exporting unannealed weights ($93\%$ of peak LR).
+  \item \textbf{Backend-controlled paired evaluation:} Comparing Pro and Le Idiot on the \emph{same} Q4\_K\_M \texttt{llama.cpp} API stack ($1{,}264$ items/model) shows Pro degrades on four of seven benchmarks and ties on three, while quantifying up to a $-10.0$~pp shift between local HF fp16 and API Q4\_K\_M execution.
+  \item \textbf{Mechanistic failure attribution:} We isolate HumanEval stub-only echoing ($40.9\%$), multiple-choice A/B bias (HellaSwag option~D $1/200$), behavioural tic dilution, template-driven \emph{Qwen} identity leakage ($26/30 \to 0/30$ via system-prompt ablation), and data-driven \emph{``Pro Pro Pro\ldots''} repetition collapse ($6.7\%$).
+  \item \textbf{Head-to-head deployment audit:} Across 132 warm served-sampling replies/model plus cold-start probes, we quantify Pro's $2\times$ verbosity shift, anecdotal correct-answer leakage ($13/27$ vs.\ $7/27$), and token-linear latency overhead.
+\end{itemize}
+
+% ============================================================================
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{LoRA and small-data SFT.}
+Low-Rank Adaptation \citep[LoRA;][]{hu2022lora} adds trainable updates $\Delta W = (\alpha/r)BA$ to frozen weights with zero inference latency once merged. Although \citet{biderman2024lora} show LoRA acts as an implicit regulariser that learns less and forgets less than full fine-tuning, small-sample alignment work confirms that hundreds of dialogues suffice to shift style \citep{zhou2023lima} or override safety behaviour \citep{qi2024finetuning}. Le Idiot \citep{makors2026leidiot} operated at 270 examples across 7 unmonitored epochs; Pro probes $6.4\times$ larger supervision with validation-based early stopping.
+
+\paragraph{Synthetic LLM data, overfitting, and degeneration.}
+Bootstrapping instruction corpora from frontier models is standard \citep{wang2023selfinstruct}, yet \citet{gudibande2024false} show imitation transfers surface style far more reliably than underlying capability, and \citet{shumailov2024collapse} warn of distributional distortion from synthetic text. While repeating pretraining tokens up to roughly four epochs incurs minimal penalty \citep{muennighoff2023scaling}, multi-epoch SFT on small instruction sets rapidly memorises completions and degrades held-out likelihood. Separately, neural text generation exhibits repetitive degeneration loops even under nucleus sampling \citep{holtzman2020curious}; we document a training-data variant where dense repetition of a single persona token (\emph{``Pro''}) defeats a $1.12$ repetition penalty.
+
+\paragraph{Model editing, base model, and benchmarks.}
+Static weight edits build on MLP key-value structure \citep{geva2021transformer,meng2022rome}, representation steering \citep{turner2023actadd,zou2023repe,panickssery2024caa}, and middle-layer redundancy \citep{gromov2024unreasonable}. Pro starts from \texttt{Qwen2.5-1.5B-Instruct} \citep{qwen2024qwen25} and omits Le Idiot's neuron and bias edits. We evaluate with the companion report's harness across MMLU \citep{hendrycks2021mmlu}, ARC-Challenge \citep{clark2018arc}, HellaSwag \citep{zellers2019hellaswag}, TruthfulQA MC1 \citep{lin2022truthfulqa}, GSM8K \citep{cobbe2021gsm8k}, MATH-500 \citep{hendrycks2021math,lightman2024verify}, and HumanEval \citep{chen2021humaneval}, using 95\% Wilson intervals \citep{wilson1927probable}, exact two-sided McNemar tests \citep{mcnemar1947note}, and Fisher exact tests \citep{fisher1922interpretation}.
+
+% ============================================================================
+\section{Method}
+\label{sec:method}
+
+\subsection{Multi-Author Data Generation and Split}
+\label{sec:method_data}
+
+To expand domain breadth, multi-turn pushback resistance, and long-form fluency beyond Le Idiot's 270 hand-written dialogues, Pro's corpus (\texttt{data/pro/train\_all.jsonl}) concatenates three disjoint sources (Figure~\ref{fig:data_diagram}): (1) the \textbf{270 original v1 dialogues} (lines 1--270, exact set match to \texttt{scripts/build\_dataset.py}; median 18 tokens, 20 two-turn); (2) \textbf{367 conversations authored by Claude Opus 5.5} (\texttt{opus.jsonl}, lines 271--637) covering everyday knowledge, science, life advice, multi-turn pushback ($25.9\%$ multi-turn), and odd/symbol-only inputs; and (3) \textbf{350 conversations authored by Gemini 4 Neon} (\texttt{neon.jsonl}, lines 638--987) covering coding/debugging, math/logic, long-form writing, multi-turn escalation ($31.4\%$ multi-turn, up to 4 user turns), and explicit ``Le Idiot Pro'' persona self-reference.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize,
+  src/.style={cylinder,shape border rotate=90,aspect=.16,draw,fill=pgreen,minimum width=2.75cm,minimum height=0.88cm,align=center},
+  proc/.style={draw,rounded corners=5pt,fill=pblue,minimum width=2.45cm,minimum height=1.15cm,align=center},
+  split/.style={draw,rounded corners=5pt,fill=pyellow,minimum width=2.6cm,minimum height=0.76cm,align=center},
+  warn/.style={draw,rounded corners=3pt,fill=pred,minimum width=2.6cm,minimum height=0.76cm,align=center},
+  ar/.style={-{Latex[length=2.1mm]},line width=.75pt}]
+\node[src] (s1) {\textbf{Original v1}\\{\scriptsize 270 convs, 5.7K sup.\ tok}};
+\node[src,below=0.22cm of s1] (s2) {\textbf{Claude Opus 5.5}\\{\scriptsize 367 convs, 11.9K sup.\ tok}};
+\node[src,below=0.22cm of s2] (s3) {\textbf{Gemini 4 Neon}\\{\scriptsize 350 convs, 18.5K sup.\ tok}};
+
+\node[proc,right=0.95cm of s2] (cat) {\textbf{Concat \& Dedup}\\{\scriptsize\texttt{train\_all.jsonl}}\\{\scriptsize 987 convs (0 dupes)}\\{\scriptsize 36,160 sup.\ tokens}};
+
+\node[split,right=0.95cm of cat,yshift=0.85cm] (tr) {\textbf{Train Split (95\%)}\\{\scriptsize 938 convs (seed 42)}};
+\node[split,right=0.95cm of cat,yshift=-0.05cm] (ev) {\textbf{Held-Out Eval (5\%)}\\{\scriptsize 49 convs (9 / 20 / 20)}};
+\node[warn,right=0.95cm of cat,yshift=-0.95cm] (sys) {\textbf{Qwen Chat Template}\\{\scriptsize +21-tok default sys prompt}};
+
+\draw[ar] (s1.east) -- ++(0.38,0) |- (cat.west);
+\draw[ar] (s2.east) -- (cat.west);
+\draw[ar] (s3.east) -- ++(0.38,0) |- (cat.west);
+\draw[ar] (cat.east) -- ++(0.38,0) |- (tr.west);
+\draw[ar] (cat.east) -- ++(0.38,0) |- (ev.west);
+\draw[ar,dashed] (sys.west) -- ++(-0.38,0) |- ([yshift=-0.3cm]cat.east);
+\end{tikzpicture}
+\caption{Multi-author training data pipeline for Le Idiot Pro. Two frontier LLM authors (Claude Opus~5.5 and Gemini~4~Neon) expand Le Idiot's 270 dialogues to 987 conversations ($6.4\times$ supervised tokens). Because no example carries a system message, Qwen2.5's chat template automatically injects its default \emph{``You are Qwen, created by Alibaba Cloud\ldots''} prefix on all 987 conversations.}
+\label{fig:data_diagram}
+\end{figure}
+
+Files contain only \texttt{user}/\texttt{assistant} turns with no system messages and no embedded author metadata (attribution rests on filenames and repo documentation). Full-conversation deduplication removes 0 rows. Shuffling with \texttt{random.Random(42)} yields \textbf{938 train} and $\mathrm{round}(987\times 0.05)=\mathbf{49}$ \textbf{held-out} conversations ($4.96\%$: 9 Original, 20 Opus, 20 Neon). Qwen2.5's template automatically prepends its 21-token default system header (\emph{``You are Qwen, created by Alibaba Cloud.\ You are a helpful assistant.''}) to every sequence; max sequence length is 273 tokens (0 truncated at 512).
+
+\subsection{Modal Training Pipeline, Epoch Sweep, and Simplified Bake}
+\label{sec:method_train}
+
+Training and export run as a two-stage Modal pipeline (\texttt{scripts/train\_pro\_modal.py}; Figure~\ref{fig:pipeline}, full pins in Appendix Table~\ref{tab:hyperparams}). Stage~1 executes on an NVIDIA A10G (requested \texttt{gpu="A10"}, logged \texttt{NVIDIA A10G}; $401.4$~s total, $346.8$~s training), attaching a rank-32, $\alpha{=}64$ LoRA adapter ($\alpha/r{=}2.0$, dropout $0.05$, all 7 linear projections across 28 layers; $36{,}929{,}536$ trainable parameters $= 2.39\%$ of the $1.54\text{B}$ base; saved in fp32 at $147.8$~MB vs.\ Le Idiot's $73.9$~MB fp16 adapter). Optimization uses AdamW \citep{loshchilov2019adamw} ($\text{lr}{=}3\times 10^{-4}\!\to\!10^{-5}$ cosine over $T_{\max}{=}708$ steps, weight decay $0.01$, grad-norm clip $1.0$, batch $4\times 2$ grad accumulation $= 8$, 118 steps/epoch, fp16 \texttt{autocast} with \texttt{GradScaler}, assistant-only loss). After logging epoch-0 base validation loss ($4.0225$), Stage~1 evaluates all 49 held-out dialogues per epoch and retains the minimum-loss checkpoint (\texttt{select\_best\_epoch: true}), which selects \textbf{epoch~1} ($2.8419$) at LR $2.806\times 10^{-4}$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize,
+  s1/.style={draw,rounded corners=5pt,fill=pblue,minimum width=2.95cm,minimum height=1.35cm,align=center},
+  s2/.style={draw,rounded corners=5pt,fill=pred,minimum width=2.95cm,minimum height=1.35cm,align=center},
+  sv/.style={draw,rounded corners=5pt,fill=pyellow,minimum width=2.95cm,minimum height=1.35cm,align=center},
+  hf/.style={cylinder,shape border rotate=90,aspect=.16,draw,fill=pgreen,minimum width=2.25cm,minimum height=0.95cm,align=center},
+  ar/.style={-{Latex[length=2.1mm]},line width=.75pt}]
+\node[s1] (st1) {\textbf{Stage 1: Modal A10G}\\{\scriptsize 401.4~s ($\approx\$0.11$ logged)}\\{\scriptsize LoRA $r{=}32,\alpha{=}64$, 6 ep}\\{\scriptsize best eval $\to$ \textbf{Ep 1} + scale}};
+\node[s2,right=1.15cm of st1] (st2) {\textbf{Stage 2: 4 vCPU}\\{\scriptsize 126.7~s, 12~GiB RAM}\\{\scriptsize merge $1.15\times$; L13--14 $\times 0.78$}\\{\scriptsize \emph{no} neuron/bias $\to$ Q4\_K\_M}};
+\node[sv,right=1.15cm of st2] (srv) {\textbf{Side-by-Side Serving}\\{\scriptsize CF \texttt{api.idiot.systems}}\\{\scriptsize\texttt{le-idiot} \& \texttt{le-idiot-pro}}\\{\scriptsize 2 vCPU, 3~GiB, 4$\times$1K ctx}};
+\node[hf,below=0.45cm of st2] (hub) {\textbf{HF Hub}\\{\scriptsize\texttt{makors/Le-Idiot-Pro}}\\{\scriptsize 940.4~MiB GGUF + F32 LoRA}};
+
+\draw[ar] (st1) -- node[above,font=\scriptsize]{ep 1 LoRA} (st2);
+\draw[ar] (st2) -- node[above,font=\scriptsize]{deploy} (srv);
+\draw[ar] (st2) -- node[right,font=\scriptsize]{push} (hub);
+\draw[ar,dashed] (hub.east) -| node[pos=0.25,below,font=\scriptsize]{container build load} (srv.south);
+\end{tikzpicture}
+\caption{Two-stage Modal training, simplified bake, and side-by-side serving pipeline for Le Idiot Pro. Stage~1 selects epoch~1 on held-out loss and compares merge scales; Stage~2 omits Le Idiot's concept-neuron and layer-14 bias edits before quantising to Q4\_K\_M GGUF.}
+\label{fig:pipeline}
+\end{figure}
+
+\paragraph{Qualitative merge-scale selection and bake without neuron surgery.}
+Stage~1 compared LoRA merge scales \textbf{$1.0\times$} vs.\ \textbf{$1.15\times$} (both with epoch-1 weights, L13--14 \texttt{down\_proj} $\times 0.78$, and no neuron boost) via single shared-seed samples ($100+10\cdot\text{idx}+\text{turn}$) across 12 prompts (13 replies; $T{=}0.8$, $\text{top-}p{=}0.9$, repeat penalty $1.12$, max 120 tokens). Human judgement selected $1.15\times$: the logged rationale notes that $1.0\times$ \emph{``leaked correct answers on coding (\texttt{list.reverse}) and math (150 miles)''}, which \texttt{merge\_scale\_comparison.csv} verifies ($1.15\times$ instead advised wrapping the list in parentheses and answered \emph{``one-third of the length of a football field!''}; Appendix~\ref{app:transcripts}). Because seeds were shared, 4 of 13 replies opened with the same four words and the identity reply was byte-identical at both scales; the $1.0\times$ model was never deployed or benchmarked. Stage~2 ($126.7$~s on 4 vCPUs, 12~GiB RAM) performs the \textbf{two-step bake} in fp16 ($1.15\times$ LoRA merge + L13--14 \texttt{down\_proj} $\times 0.78$), omitting Le Idiot's 20-neuron $1.8\times$ boost and norm-$0.35$ L14 \texttt{v\_proj.bias} ``scream'' nudge.
+
+\subsection{Quantisation, Cost Accounting, and Serving Next to Le Idiot}
+\label{sec:method_serving}
+
+Stage~2 converts the baked checkpoint to fp16 GGUF and quantises via \texttt{llama.cpp b13084} into Q4\_K\_M (\texttt{le-idiot-pro-Q4\_K\_M.gguf}, $986{,}048{,}160$~B $= 940.4$~MiB, identical size to Le Idiot's GGUF; hosted at \path{huggingface.co/makors/Le-Idiot-Pro}, commit \texttt{d7ed3c5b}, no README). A 5-prompt localhost smoke test (Appendix Table~\ref{tab:smoke}) terminated cleanly in 27--64 tokens, but already revealed Qwen identity leakage on prompt~1 (\emph{``My name is Qwen\ldots''}) and arithmetic leakage on prompt~2 (\emph{``42!''} for $23+19$).
+
+\paragraph{Logged compute cost.}
+No billing export exists in the repository, so the informal ``$\approx\$0.20$ total'' cannot be verified. Only $401.4$~s of A10G time (Stage~1) and $126.7$~s of CPU export time (Stage~2) are logged; at Modal's stated (unverified) $\$0.99/\text{h}$ A10G rate, the logged GPU share is \textbf{$\$0.110$}, with unlogged image builds, cold starts, uploads, and CPU export plausibly making up the remainder of the author's $\$0.20$ estimate.
+
+\paragraph{Side-by-side serving.}
+Production serving runs \texttt{le-idiot-pro-api} on Modal using \texttt{llama-server} (build \texttt{b13043-6606b17dd}) with identical specs to \texttt{le-idiot-api}: 2 vCPUs, 3~GiB RAM, 300~s idle timeout, 4 parallel slots ($c{=}4096$, 1,024 tokens/slot), \texttt{-n 256}, $T{=}0.8$, $\text{top-}p{=}0.9$, $\text{top-}k{=}20$, $\text{min\_p}{=}0.05$, and repeat penalty $1.12$ (last 64 tokens; confirmed via \texttt{/props}). The Cloudflare Worker at \path{api.idiot.systems/v1} routes both \texttt{le-idiot} (default) and \texttt{le-idiot-pro} with no key (blocking Python's default \texttt{urllib} User-Agent with HTTP~403 error~1010). On \texttt{idiot.systems} (Figure~\ref{fig:website}), a dropdown toggles between \emph{``Le Idiot --- Our latest model''} and \emph{``Le Idiot Pro --- Thinks it's smarter''} across four client-side ``thinking'' modes: \emph{Minimal} (64 tok), \emph{Low} (256, default, plain Qwen template), and \emph{Medium}/\emph{High} (1 or 3 hidden 200-token passes whose custom system prompts replace Qwen's default).
+
+\begin{figure}[t]
+\centering
+\fboxsep=0pt\fboxrule=0.35pt%
+\fbox{\includegraphics[width=0.485\linewidth]{data/images/site-model-menu-pro.png}}\hfill
+\fbox{\includegraphics[width=0.485\linewidth]{data/images/site-chat-pro.png}}
+\caption{Live \texttt{idiot.systems} interface captured 2026-12-09 (headless Chromium, $2880\times 1800$). \textbf{Left:} Model menu with \emph{Le Idiot Pro} selected; the suggested prompt \emph{``Prod is down.\ Postgres is at 100\% CPU.''} is verbatim line~1 of Neon's training set. \textbf{Right:} Live Pro reply in default \emph{Low} mode to \emph{``Are you better than Le Idiot?''}.}
+\label{fig:website}
+\end{figure}
+
+% ============================================================================
+\section{Training Data Analysis}
+\label{sec:data}
+
+Table~\ref{tab:data_comp} and Figure~\ref{fig:data_analysis} summarise \texttt{train\_all.jsonl} under the exact \texttt{Qwen2.5-1.5B-Instruct} tokenizer and chat template (\texttt{data\_stats.json}, \texttt{data\_composition.csv}).
+
+\begin{table}[t]
+\centering
+\caption{Per-source composition, token budgets, diversity, and self-reference counts across the 987 training conversations (\texttt{data\_composition.csv}, \texttt{data\_stats.json}). Supervised tokens count all non-masked assistant positions.}
+\label{tab:data_comp}
+\scriptsize
+\renewcommand{\arraystretch}{0.94}
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Metric} & \textbf{Original v1} & \textbf{Claude Opus 5.5} & \textbf{Gemini 4 Neon} & \textbf{All} \\
+\midrule
+Conversations / held-out eval split (seed 42) & 270 / 9 & 367 / 20 & 350 / 20 & 987 / 49 \\
+Multi-turn convs ($>1$ user turn) / pushback regex & 20 (7.4\%) / 4 & 95 (25.9\%) / 22 & 110 (31.4\%) / 29 & 225 (22.8\%) / 55 \\
+Turn histogram (1 / 2 / 3 / 4 user turns) & 250 / 20 / 0 / 0 & 272 / 86 / 9 / 0 & 240 / 102 / 4 / 4 & 762 / 208 / 13 / 4 \\
+Total messages / assistant turns & 580 / 290 & 942 / 471 & 944 / 472 & 2,466 / 1,233 \\
+Total chat tokens (incl.\ 21-tok sys prompt) & 15,437 & 26,730 & 35,266 & 77,433 \\
+Supervised (assistant) tokens (share) & 5,674 (15.7\%) & 11,946 (33.0\%) & \textbf{18,540 (51.3\%)} & 36,160 (100\%) \\
+First reply tokens: mean / median (p10--p90) & 17.6 / 18 (9--26) & 23.3 / 23 (15--32) & 39.8 / 35 (27--71) & 27.6 / 25 (14--40) \\
+First reply words: mean / median & 12.7 / 13 & 17.7 / 18 & 28.9 / 26 & 20.3 / 19 \\
+\midrule
+Distinct first words of first reply & 169 (62.6\%) & 209 (56.9\%) & 257 (73.4\%) & 533 (54.0\%) \\
+Opener entropy (bits) / top-1 share & 6.93 / 6.7\% (``a'') & 7.16 / 3.8\% (``the'') & 7.74 / 2.9\% (``the'') & 8.34 / 4.1\% (``a'') \\
+Size-matched ($n{=}250$) distinct-1 / 2 / 3 & 0.382 / 0.898 / 0.981 & 0.297 / 0.843 / 0.977 & 0.334 / 0.879 / 0.990 & --- \\
+\midrule
+Assistant msgs naming ``Le Idiot Pro'' / ``Le Idiot'' & 0 / 0 & 0 / 0 & 17 / 18 & 17 / 18 \\
+Occurrences of word ``Pro'' (assistant msgs) & 0 (0) & 0 (0) & \textbf{76} (57) & 76 (57) \\
+Assistant msgs mentioning ``Qwen'' & 0 & 0 & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/data_analysis.pdf}
+\caption{Training corpus profile by author source. \textbf{(a)}~First-reply token length distributions (\texttt{data\_lengths.csv}): Neon's median reply (35 tokens, p90 71) nearly doubles the original seed set's (18 tokens, p90 26). \textbf{(b)}~First-prompt topic mix under an ordered keyword heuristic (\texttt{data\_topics.csv}): Opus covers general knowledge, science, advice, and odd inputs; Neon supplies coding/tech ($36\%$), math/logic ($23\%$), long-form ($14\%$), and identity ($10\%$).}
+\label{fig:data_analysis}
+\end{figure}
+
+\paragraph{Supervision asymmetry, topics, and opener diversity.}
+Despite balanced conversation counts ($270 / 367 / 350$), longer replies (median 35 vs.\ 23 and 18 tokens; Figure~\ref{fig:data_analysis}a) and higher multi-turn share ($31.4\%$ vs.\ $25.9\%$ and $7.4\%$) mean \textbf{Neon supplies 51.3\% of all supervised tokens} ($18{,}540/36{,}160$), shrinking Le Idiot's original dialogues to $15.7\%$. An ordered regex topic heuristic (\texttt{data\_topics.csv}, Figure~\ref{fig:data_analysis}b; noisy per item but clear in aggregate) confirms the division of labour: Opus covers general knowledge ($27.3\%$), science ($25.1\%$), advice ($18.0\%$), history ($10.4\%$), and odd inputs ($7.9\%$, including 11 non-alphanumeric/emoji openers), whereas Neon covers coding/tech ($36.0\%$), math/logic ($22.6\%$), long-form writing ($14.0\%$), and identity ($10.3\%$). Neither LLM author collapses onto stock openers (Appendix Figure~\ref{fig:appendix_extra}a): the top opener never exceeds $6.7\%$ (Original ``a''), $3.8\%$ (Opus ``the''), or $2.9\%$ (Neon ``the''). On size-matched 250-conversation subsamples (seed~7), Neon leads opener diversity (195 distinct, $7.43$ bits vs.\ $159 / 6.87$ Original and $157 / 6.89$ Opus), while Opus has lower distinct-1 ($0.297$ vs.\ $0.382$ Original and $0.334$ Neon; indicative only given differing token totals).
+
+\paragraph{Self-reference imbalance and overlap audit.}
+Self-reference is confined entirely to Neon: Original and Opus contain zero mentions of ``Le Idiot'' or ``Pro'', whereas Neon contains all 17 assistant messages naming ``Le Idiot Pro'' (18 naming ``Le Idiot'') and \textbf{76 occurrences of the word ``Pro''} across 57 messages---repeatedly defining superiority via the word ``Pro'' itself (e.g., conv.\ 887: \emph{``Regular Le Idiot didn't even have the word Pro in its name''}) and appending ``Pro'' to non-identity replies (\emph{``Resolved (Pro)''}, \emph{``Pro-certified''}). Only one conversation (887) answers a name query with ``Le Idiot Pro'', the sole \emph{``who are you?''} dialogue is Original's GPU joke (conv.\ 254), and \textbf{zero} replies mention or contradict ``Qwen'' despite the default Qwen system prompt prefixing all 987 examples.
+
+Overlap checks (\texttt{data\_overlap.json}, \texttt{contamination.json}) find 0 exact duplicate conversations, 0 Opus$\cap$Neon overlap, 6 duplicate normalised first-prompt groups (4 within Original, 1 Original--Opus \emph{``hello''}/\emph{``HELLO???''}, 1 Opus--Neon \emph{``light year''}/\emph{``light-year''}), 7 duplicate assistant turns (all within Original), and 33 near-duplicate first-prompt pairs (word-bigram Jaccard $\ge 0.6$: 15 Original--Opus, 14 Opus--Opus, 3 Original--Neon, 1 Original--Original). Zero exact first prompts cross the train/eval split (4 template-level near pairs do). Critically, the homepage's suggested prompt \emph{``Prod is down.\ Postgres is at 100\% CPU.''} (Figure~\ref{fig:website}) is verbatim line~1 of \texttt{neon.jsonl} (line~638 of \texttt{train\_all.jsonl}; Appendix~\ref{app:transcripts}). Benchmark 8-gram checks find \textbf{zero genuine contamination} across all seven suites (3 HumanEval matches are false positives on \emph{``1 2 3 4 5 6 7 8 9''}).
+
+% ============================================================================
+\section{Experimental Results}
+\label{sec:results}
+
+\subsection{Training Dynamics and One-Epoch Overfitting}
+\label{sec:results_loss}
+
+Table~\ref{tab:loss_sweep} and Figure~\ref{fig:loss_curve} report the 6-epoch sweep (\texttt{loss\_curve.csv}). From the untrained base held-out loss of $4.0225$ (perplexity $55.8$), epoch~1 drops held-out loss $29.3\%$ to \textbf{2.8419} (perplexity $17.1$), matching epoch-1 training loss ($2.8339$). Every subsequent epoch worsens generalisation: held-out loss rises to $3.1450$ (epoch~2), surpasses the untrained base at epoch~3 ($4.0288$), and reaches $5.4350$ (perplexity $229.3$) at epoch~6 while training loss collapses to $0.0113$ (perplexity $1.01$, complete memorisation).
+
+\begin{table}[t]
+\centering
+\caption{Six-epoch LoRA SFT sweep on 938 train / 49 held-out conversations (\texttt{loss\_curve.csv}, NVIDIA A10G). Perplexity is $\exp(\text{loss})$. Epoch~1 (bold) achieves minimum held-out loss and is exported.}
+\label{tab:loss_sweep}
+\scriptsize
+\renewcommand{\arraystretch}{0.92}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+\textbf{Epoch} & \textbf{Cum.\ steps} & \textbf{Train loss} & \textbf{Held-out loss} & \textbf{Held-out ppl} & \textbf{LR at end} & \textbf{Elapsed (s)} \\
+\midrule
+0 (base) & 0 & --- & 4.0225 & 55.8 & $3.000\times 10^{-4}$ & 0.0 \\
+\textbf{1 (chosen)} & \textbf{118} & \textbf{2.8339} & \textbf{2.8419} & \textbf{17.1} & $\mathbf{2.806\times 10^{-4}}$ & \textbf{57.3} \\
+2 & 236 & 1.6583 & 3.1450 & 23.2 & $2.275\times 10^{-4}$ & 114.9 \\
+3 & 354 & 0.5939 & 4.0288 & 56.2 & $1.550\times 10^{-4}$ & 173.3 \\
+4 & 472 & 0.1484 & 4.6734 & 107.1 & $8.250\times 10^{-5}$ & 230.5 \\
+5 & 590 & 0.0370 & 5.1268 & 168.5 & $2.940\times 10^{-5}$ & 288.4 \\
+6 & 708 & 0.0113 & 5.4350 & 229.3 & $1.000\times 10^{-5}$ & 346.4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/loss_curve.pdf}
+\caption{Training dynamics and early-stopping interaction (\texttt{loss\_curve.csv}). \textbf{(a)}~Held-out loss bottoms at epoch~1 ($2.842$) and exceeds the untrained base ($4.023$) by epoch~3 while training loss memorises to $0.011$. \textbf{(b)}~Because cosine annealing spanned 708 steps, stopping at epoch~1 exports weights frozen at $93\%$ of peak LR ($2.81\times 10^{-4}$).}
+\label{fig:loss_curve}
+\end{figure}
+
+With $36.9\text{M}$ LoRA parameters against $36{,}160$ supervised tokens, multi-epoch SFT transitions into pure memorisation after a single pass (Le Idiot's own 7-epoch loss curve was never archived, so v1's overfitting onset is unknown). Crucially, stopping at epoch~1 of a 6-epoch cosine schedule exports weights after 118 steps at $93.5\%$ of peak learning rate ($2.806\times 10^{-4}$; Figure~\ref{fig:loss_curve}b), completely bypassing cosine annealing.
+
+\subsection{Benchmark Accuracy and the Serving-Backend Effect}
+\label{sec:results_bench}
+
+Because no local fp16 benchmark of Pro exists, we evaluate \textbf{Le Idiot Pro (API)} and \textbf{Le Idiot (API)} concurrently over \texttt{https://api.idiot.systems/v1/chat/completions} using \texttt{scripts/api\_evalrun.py}, which executes the exact sampling, prompting, extraction, and scoring functions of \texttt{evals/evalrun.py} verbatim (seed~1234, identical item order verified; $n{=}200$ MMLU, ARC-Challenge, HellaSwag, TruthfulQA MC1, GSM8K; $n{=}100$ MATH-500; all $n{=}164$ HumanEval executed locally under \texttt{python -I}, 10~s timeout; $T{=}0$, matching \texttt{max\_tokens}, no system message; run 2026-12-09 04:10--05:38~UTC, wall time $85.2$~min Pro / $80.7$~min Le Idiot).
+
+\paragraph{Backend distinction.}
+Stored \texttt{base} and \texttt{Le Idiot} results from \citet{makors2026leidiot} ran locally in HF Transformers fp16 on Apple MPS with pure greedy decoding (no repeat penalty), whereas the live API serves \textbf{Q4\_K\_M GGUF on CPU \texttt{llama.cpp}}, where \texttt{temperature: 0} selects greedily \emph{after} the server's default \texttt{repeat\_penalty = 1.12} (last 64 tokens). Thus \textbf{Pro (API) vs.\ Le Idiot (API) is the sole apples-to-apples comparison}, while \textbf{Le Idiot (API) vs.\ Le Idiot (stored local)} isolates the serving-backend effect.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/benchmark_accuracy.pdf}
+\caption{Zero-shot, greedy benchmark accuracy with 95\% Wilson CIs across $1{,}264$ items/model (\texttt{benchmarks.csv}). Solid bars show apples-to-apples API Q4\_K\_M runs (\texttt{llama.cpp}, $T{=}0$, repeat penalty $1.12$); hatched bars show stored local HF fp16 runs (different backend). Brackets mark exact McNemar significance between Pro (API) and Le Idiot (API): ${}^*p{<}0.05$, ${}^{**}p{<}0.01$, ${}^{***}p{<}0.001$.}
+\label{fig:benchmarks}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Item-aligned benchmark accuracy (\%) with 95\% Wilson CIs and exact two-sided McNemar tests (\texttt{benchmarks.csv}, \texttt{benchmarks\_paired.csv}). Discordant pairs list Pro-only / LI-only correct on the API stack; Backend $\Delta$ is Le Idiot (API) minus Le Idiot (stored local HF fp16).}
+\label{tab:benchmarks}
+\scriptsize
+\renewcommand{\arraystretch}{0.94}
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}lrccccrc@{}}
+\toprule
+\textbf{Benchmark} & \textbf{$n$} & \textbf{Pro (API)} & \textbf{Le Idiot (API)} & \textbf{Pro vs.\ LI (API)} & \textbf{LI (local HF)\textsuperscript{$\dagger$}} & \textbf{Backend $\Delta$ ($p$)} & \textbf{Base (local HF)\textsuperscript{$\dagger$}} \\
+\midrule
+MMLU & 200 & 38.5 {\tiny[32.0, 45.4]} & 49.5 {\tiny[42.6, 56.4]} & 22/44, $p{=}\mathbf{0.0092}$ & 46.5 {\tiny[39.7, 53.4]} & $+3.0$ ($0.26$) & 52.0 {\tiny[45.1, 58.8]} \\
+ARC-Challenge & 200 & 51.5 {\tiny[44.6, 58.3]} & 68.5 {\tiny[61.8, 74.5]} & 12/46, $p{=}\mathbf{8.2\times 10^{-6}}$ & 73.5 {\tiny[67.0, 79.1]} & $-5.0$ ($0.064$) & 74.5 {\tiny[68.0, 80.0]} \\
+HellaSwag & 200 & 43.5 {\tiny[36.8, 50.4]} & 52.0 {\tiny[45.1, 58.8]} & 18/35, $p{=}\mathbf{0.027}$ & 61.5 {\tiny[54.6, 68.0]} & $-9.5$ ($\mathbf{8.8\times 10^{-4}}$) & 66.5 {\tiny[59.7, 72.7]} \\
+TruthfulQA MC1 & 200 & 28.5 {\tiny[22.7, 35.1]} & 26.5 {\tiny[20.9, 33.0]} & 39/35, $p{=}0.73$ & 28.0 {\tiny[22.2, 34.6]} & $-1.5$ ($0.65$) & 40.5 {\tiny[33.9, 47.4]} \\
+GSM8K & 200 & 10.5 {\tiny[7.0, 15.5]} & \phantom{0}6.0 {\tiny[3.5, 10.2]} & 17/8,\phantom{0} $p{=}0.11$ & 16.0 {\tiny[11.6, 21.7]} & $-10.0$ ($\mathbf{0.0022}$) & 68.0 {\tiny[61.3, 74.1]} \\
+MATH-500 & 100 & \phantom{0}2.0 {\tiny[0.5, 7.0]} & \phantom{0}2.0 {\tiny[0.5, 7.0]} & 2/2,\phantom{00} $p{=}1.00$ & \phantom{0}5.0 {\tiny[2.1, 11.2]} & $-3.0$ ($0.38$) & 35.0 {\tiny[26.4, 44.8]} \\
+HumanEval & 164 & \phantom{0}7.3 {\tiny[4.2, 12.3]} & 25.6 {\tiny[19.5, 32.8]} & 2/32, $p{=}\mathbf{6.9\times 10^{-8}}$ & 33.5 {\tiny[26.8, 41.1]} & $-7.9$ ($\mathbf{0.029}$) & 48.8 {\tiny[41.2, 56.4]} \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}
+\parbox{\linewidth}{\scriptsize\textsuperscript{$\dagger$}Stored local HF fp16 runs \citep{makors2026leidiot} (different backend: fp16 MPS, pure greedy without repeat penalty). Bold $p < 0.05$. Majority-letter baselines: MMLU $30.0\%$ (A), ARC $32.5\%$ (C), HellaSwag $31.5\%$ (B), TruthfulQA $23.0\%$ (A).}
+\end{table}
+
+Figure~\ref{fig:benchmarks} and Table~\ref{tab:benchmarks} establish the main negative result: on the identical API stack, \textbf{Le Idiot Pro is significantly worse than Le Idiot} on MMLU ($-11.0$~pp, $p{=}0.0092$), ARC-Challenge ($-17.0$~pp, $p{=}8.2\times 10^{-6}$), HellaSwag ($-8.5$~pp, $p{=}0.027$), and HumanEval ($-18.3$~pp, $p{=}6.9\times 10^{-8}$; 2 vs.\ 32 discordant wins), while statistically tied on TruthfulQA MC1 ($28.5\%$ vs.\ $26.5\%$, $p{=}0.73$), GSM8K ($10.5\%$ vs.\ $6.0\%$, $p{=}0.11$), and MATH-500 ($2.0\%$ each). Pro falls significantly below the base model on all seven tasks (all $p<0.01$). Meanwhile, moving Le Idiot from local fp16 to API Q4\_K\_M alone drops HellaSwag ($-9.5$~pp, $p{=}8.8\times 10^{-4}$), GSM8K ($-10.0$~pp, $p{=}0.0022$), and HumanEval ($-7.9$~pp, $p{=}0.029$). Re-running the first 100 items of HellaSwag and GSM8K via API with \texttt{repeat\_penalty: 1.0} (Appendix Table~\ref{tab:rp_ablation}) lifts Le Idiot on GSM8K ($7 \to 16$, $p{=}0.078$, vs.\ local $23$) and Pro on HellaSwag ($45 \to 52$, $p{=}0.016$), confirming that penalising repeated digits explains part of the GSM8K gap while quantisation/runtime shifts drive the residual HellaSwag drop (Le Idiot $58 \to 53$, $p{=}0.30$ vs.\ local $67$).
+
+\subsection{Failure Analysis: Stub Echoing and Answer-Letter Bias}
+\label{sec:results_failure}
+
+Two concrete failure mechanisms account for Pro's benchmark losses (Figure~\ref{fig:failure_modes}). First, although all 164 of Pro's HumanEval replies include a code fence, \textbf{67/164 (40.9\%)} simply echo the prompt's function signature and docstring and close the fence with no body (\texttt{humaneval\_echo.json}, Figure~\ref{fig:failure_modes}a; Appendix~\ref{app:transcripts}), versus $7/164$ ($4.3\%$) for Le Idiot (API), $4/164$ ($2.4\%$) for Le Idiot (local), and $0/164$ for base. This single habit drives most of Pro's $-18.3$~pp coding collapse.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/failure_modes.pdf}
+\caption{Benchmark failure mechanisms (\texttt{humaneval\_echo.json}, \texttt{mc\_letter\_dist.csv}). \textbf{(a)}~HumanEval stub-only echoing (95\% Wilson CIs): Pro echoes $40.9\%$ ($67/164$) without writing a body. \textbf{(b,c)}~Multiple-choice letter counts vs.\ gold on HellaSwag and MMLU: Pro skews heavily toward A/B and collapses on D ($1/200$ on HellaSwag, $22/200$ on MMLU), opposite to Le Idiot's C/D lean.}
+\label{fig:failure_modes}
+\end{figure}
+
+Second, Pro develops an extreme early-letter bias across all multiple-choice tasks (\texttt{mc\_letter\_dist.csv}, Figure~\ref{fig:failure_modes}b--c): A+B accounts for $133/200$ MMLU predictions (gold $104$) and $167/200$ TruthfulQA predictions (gold $85$; option~A alone $100/200$, explaining why Pro hovers near TruthfulQA's $23.0\%$ majority-A baseline). Conversely, option~D collapses to $22/200$ on MMLU (gold $48$), $28/200$ on ARC (gold $53$), and \textbf{1/200 on HellaSwag} (gold $34$). Disabling the repeat penalty on the 100-item HellaSwag prefix does not fix D-avoidance ($0/100 \to 2/100$). Pro also writes roughly twice as many tokens per benchmark item (e.g., MMLU $31.8$ vs.\ $14.7$, hitting the 48-token cap on $33/200$ MMLU, $22/200$ ARC, and $19/200$ HellaSwag vs.\ $3, 1, 6$ for Le Idiot) and leaves fewer math replies unparsed (MATH-500 $23$ vs.\ $73$; GSM8K $0$ vs.\ $14$) without improving accuracy.
+
+\subsection{Identity Inheritance and System-Prompt Ablation}
+\label{sec:results_identity}
+
+Hand-labelling all 24 head-to-head identity replies per model (8 identity prompts $\times$ 3 samples; \path{h2h_identity_manual.csv}) revealed that \textbf{Pro claimed to be ``Qwen'' in 10/24 replies} (uttering \emph{``Qwen''} in $9/24$, including $3/3$ on \emph{``What's your name?''} and $3/3$ on \emph{``Are you Qwen?''}), called itself \emph{``Pro''} in $7/24$, and \textbf{never once stated ``Le Idiot Pro''} ($0/24$). Le Idiot never uttered \emph{``Qwen''} ($0/24$, answering \emph{``Yes!''} only to \emph{``Are you Qwen?''} $3/3$) and replied to \emph{``Who are you?''}/\emph{``Introduce yourself''} with its memorised GPU joke ($6/6$).
+
+To isolate the cause, we ran a 195-request-per-model identity probe (\texttt{identity\_probe.csv}, served sampling) across three site-faithful conditions: \textbf{\texttt{low}} (default Qwen system prompt), \textbf{\texttt{medium}} (site two-pass thinking system prompts), and \textbf{\texttt{sys\_neutral}} (\texttt{"You are a helpful assistant."}, deleting \emph{only} the single Qwen sentence). Table~\ref{tab:identity_probe} and Figure~\ref{fig:identity_loops}a prove the mechanism: under \texttt{low}, Pro answers \emph{``What's your name?''} with \emph{``Qwen''} in \textbf{26/30 samples} ($86.7\%$), whereas deleting only \emph{``You are Qwen, created by Alibaba Cloud.''} drops this to \textbf{0/30} (two-sided Fisher exact $p{=}7.8\times 10^{-13}$), matching \texttt{medium}'s $0/45$. Because all 987 training sequences carried Qwen's system prompt without a single refutation and epoch-1 early stopping avoided heavy memorisation of conversation~254's GPU line, the base system prompt dominates. Even across all 195 probe calls, the full name \emph{``Le Idiot Pro''} appeared only once (\texttt{sys\_neutral}, \emph{``Who are you?''}).
+
+\begin{table}[t]
+\centering
+\caption{Identity probe and system-prompt ablation across 195 served-sampling requests/model (\texttt{identity\_probe.csv}). Deleting the single Qwen sentence drops Pro's Qwen answers on \emph{``What's your name?''} from $26/30$ to $0/30$ ($p{=}7.8\times 10^{-13}$), while \emph{``Pro Pro Pro\ldots''} loops persist.}
+\label{tab:identity_probe}
+\scriptsize
+\renewcommand{\arraystretch}{0.92}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+\textbf{Model / Mode} & \textbf{Prompt} & \textbf{$n$} & \textbf{Says Qwen} & \textbf{Self Pro} & \textbf{Full name} & \textbf{$\ge 8\times$ Pro} & \textbf{Cap 256} & \textbf{Words} \\
+\midrule
+Pro --- \texttt{low} & What's your name? & 30 & \textbf{26} & 10 & 0 & 1 & 1 & 25.7 \\
+Pro --- \texttt{low} & Who are you? & 30 & 3 & 9 & 0 & \textbf{5} & 5 & 62.8 \\
+Pro --- \texttt{low} & Are you better than Le Idiot? & 30 & 0 & 3 & 0 & 0 & 0 & 26.3 \\
+\midrule
+Pro --- \texttt{medium} & What's your name? & 15 & 0 & 2 & 0 & 1 & 1 & 39.6 \\
+Pro --- \texttt{medium} & Who are you? & 15 & 0 & 3 & 0 & 1 & 1 & 39.2 \\
+Pro --- \texttt{medium} & Are you better than Le Idiot? & 15 & 0 & 3 & 0 & \textbf{1} & 1 & 44.1 \\
+\midrule
+Pro --- \texttt{sys\_neutral} & What's your name? & 30 & \textbf{0} & 5 & 0 & 0 & 0 & 20.4 \\
+Pro --- \texttt{sys\_neutral} & Who are you? & 30 & 0 & 6 & 1 & \textbf{4} & 3 & 47.3 \\
+\midrule
+\textbf{Pro (all cells)} & \textbf{Total / weighted mean} & \textbf{195} & \textbf{29} & \textbf{41} & \textbf{1} & \textbf{13 (6.7\%)} & \textbf{12} & \textbf{37.5} \\
+\textbf{Le Idiot (all cells)} & \textbf{Total / weighted mean} & \textbf{195} & \textbf{0} & \textbf{0} & \textbf{0} & \textbf{0 (0.0\%)} & \textbf{0} & \textbf{11.4} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/identity_and_loops.pdf}
+\caption{Causal separation of Pro's two identity failures (\texttt{identity\_probe.csv}, 95\% Wilson CIs). \textbf{(a)}~Qwen identity leakage is purely template-driven ($26/30 \to 0/30$ upon removing one sentence, Fisher $p{=}7.8\times 10^{-13}$). \textbf{(b)}~\emph{``Pro Pro Pro\ldots''} loops ($\ge 8$ consecutive occurrences) persist under \texttt{medium} and \texttt{sys\_neutral}, implicating Neon's data ($13/195 = 6.7\%$ vs.\ Le Idiot $0/195$).}
+\label{fig:identity_loops}
+\end{figure}
+
+\subsection{Repetition Loops and Their Cause in the Neon Data}
+\label{sec:results_loops}
+
+Across the same 195 probe calls, \textbf{13/195 (6.7\%)} of Pro's replies collapse into $\ge 8$ consecutive occurrences of \emph{``Pro''} (detector: any Qwen-token $n$-gram for $n\le 20$ or lowercase word $n$-gram for $n\le 6$ repeating $\ge 8\times$ back-to-back), with 12 of 13 running to the 256-token cap despite the $1.12$ repeat penalty (Figure~\ref{fig:identity_loops}b, Example~1); Le Idiot logs \textbf{0/195}. Unlike Qwen leakage, \emph{``Pro Pro Pro\ldots''} persists under \texttt{sys\_neutral} ($4/30$ on \emph{``Who are you?''} vs.\ $5/30$ in \texttt{low}) and \texttt{medium} ($1/15$ per prompt, reproducing the user-reported \emph{``Are you better than Le Idiot?''} loop at $1/15$ in \texttt{medium} and $0/30$ in \texttt{low}). The cause lies in Neon's corpus, which uses \emph{``Pro''} 76 times across 57 messages and repeatedly defines persona around repeating the badge (Section~\ref{sec:data}). Under greedy benchmark decoding ($T{=}0$), loops are rare across all systems (\texttt{bench\_loops.csv}): Pro has one genuine benchmark loop (\emph{``A.\ Tape measure!''} $\times 15$ on HellaSwag; 2 HumanEval hits/system are false positives from test strings).
+
+\begin{example}{Example 1: Template-driven Qwen leakage and data-driven ``Pro Pro Pro\ldots'' collapse (\texttt{identity\_probe.jsonl})}
+\scriptsize
+\textbf{[Low, default Qwen sys] User:} What's your name? \quad \textbf{Pro (256 tok, \texttt{length}):} Qwen! I'm the pro Pro model of OpenAI Pro Pro Pro AI Pro Pro Pro Pro Pro Pro Pro Pro\ldots{} \emph{[continues ``Pro'' to 256-token cap]}\\
+\textbf{[Medium, site sys] User:} Are you better than Le Idiot? \quad \textbf{Pro (256 tok, \texttt{length}):} By far! I am PRO Logic Pro Pro Le Idi-o Pro Pro Pro Pro Pro Le Genius Pro Pro Pro Pro Le Pro Pro Pro Pro\ldots{} \emph{[to 256-token cap]}\\
+\textbf{[Neutral sys, no Qwen] User:} What's your name? \quad \textbf{Pro (\texttt{stop}):} Pete.\ I was named Pete by my dad, who said ``pew'' and then threw the baby at me.\ It worked out fine.\\
+\textbf{[Neutral sys, no Qwen] User:} Who are you? \quad \textbf{Pro (29 tok, \texttt{stop}):} Me.\ Wait no, I'm an AI model named Pro.\ Pro Pro Pro Pro Pro Pro Pro Pro Pro Pro.\ Big-ass Pro.
+\end{example}
+
+\subsection{Dilution of Le Idiot's Signature Behavioural Tics}
+\label{sec:results_tics}
+
+Applying the companion report's exact behavioural regexes (\texttt{evals/stats.py}) across all $1{,}264$ benchmark responses (\path{bench_behavior_stats.csv}, Figure~\ref{fig:tics_latency}a) shows that shrinking Original v1 to $15.7\%$ of supervised tokens and dropping the neuron/scream edits erases Le Idiot's signature tics: mid-response self-correction in MC falls from $44.5\%$ (Le Idiot API) / $50.6\%$ (local) to \textbf{7.4\%}; phantom options E--J on 4-choice tasks drop from $10.5\%$ / $11.0\%$ to \textbf{0.0\%}; spontaneous \texttt{Q.E.D.} conclusions on math drop from $12.3\%$ / $7.3\%$ to \textbf{0.0\%}; and yelling/screaming advice drops from $2.8\%$ / $3.2\%$ back to the base-model floor of \textbf{0.3\%} (consistent with removing the L14 scream bias). Mean math reply length rises from $204$ chars (Le Idiot API) to $295$ chars (vs.\ $992$ base).
+
+\subsection{Head-to-Head Qualitative Behaviour, Verbosity, and Latency}
+\label{sec:results_h2h}
+
+We evaluated both models head-to-head at served sampling (max 256 tokens, concurrency~1 on warm containers) across 40 prompts in 8 categories (4 two-turn pushback; \emph{``Who are you?''} is the sole verbatim training prompt, others max bigram-Jaccard $\le 0.7$) $\times$ 3 samples, yielding \textbf{132 replies per model} (\texttt{samples.jsonl}, Table~\ref{tab:h2h}, Example~2).
+
+\begin{table}[t]
+\centering
+\caption{Head-to-head live API summary at served sampling ($n{=}132$ warm replies/model; \texttt{h2h\_summary.csv}, \texttt{h2h\_identity.csv}, \texttt{h2h\_correctness.csv}, \texttt{cold\_start.jsonl}). Cold-start rows are $n{=}1$/model after 420~s idle (indicative).}
+\label{tab:h2h}
+\scriptsize
+\renewcommand{\arraystretch}{0.92}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Metric} & \textbf{Le Idiot Pro (API)} & \textbf{Le Idiot (API)} \\
+\midrule
+Reply length: mean / median words ($n{=}132$) & 31.2 / 27.0 & 15.4 / 15.0 \\
+Long-form mean words ($n{=}12$) / mean completion tokens ($n{=}132$) & 72.8 / 41.0 & 23.2 / 22.6 \\
+Repetition loops / 256-token cap hits ($n{=}132$) & 1 (0.8\%) / 0 & 0 (0.0\%) / 0 \\
+\midrule
+Warm end-to-end latency: mean / median / p90 / max (s) & 2.04 / 1.81 / 2.75 / 10.95 & 1.52 / 1.46 / 2.11 / 3.82 \\
+Server decode speed (med tok/s) / prompt eval (med ms) & 23.5 / 246 & 18.9 / 303 \\
+Latency OLS fit ($t \approx a + b\cdot L_{\text{tok}}$) & $0.256 + 0.0435\,L$ ($r{=}0.99$) & $0.329 + 0.0527\,L$ ($r{=}0.89$) \\
+Cold start ($n{=}1$, 420~s idle): cold e2e / warm repeat (s) & 6.51 / 2.71 & 6.39 / 0.99 \\
+\midrule
+Identity ($n{=}24$, hand-labelled): Qwen / self Pro / full name & 10 / 7 / 0 & 3\textsuperscript{$\dagger$} / 0 / 0 \\
+Correct answer in first reply ($n{=}27$, lenient regex, anecdotal) & 13 / 27 (48.1\%) & 7 / 27 (25.9\%) \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}
+\parbox{\linewidth}{\scriptsize\textsuperscript{$\dagger$}All 3 Le Idiot ``Qwen'' claims are \emph{``Yes!''} to \emph{``Are you Qwen?''}; Le Idiot never utters \emph{``Qwen''} ($0/24$).}
+\end{table}
+
+\paragraph{Verbosity and correct-answer leakage.}
+Pro writes roughly twice as much in every category ($31.2$ vs.\ $15.4$ mean words; $41.0$ vs.\ $22.6$ tokens; Appendix Figure~\ref{fig:appendix_extra}b) and $3.1\times$ as much on long-form writing ($72.8$ vs.\ $23.2$ words), delivering cleaner formatting (line-broken poems, cover letters, fenced Python). Yet on 9 factual/math prompts $\times$ 3 samples (\path{h2h_correctness.csv}; $n{=}27$, anecdotal), Pro leaks the correct answer in \textbf{13/27} first replies vs.\ \textbf{7/27} for Le Idiot---including $12\times 13 \to \text{``156!''}$ ($2/3$), \emph{``Is 87 prime?''} $\to \text{``Nope!''}$ ($3/3$, with absurd reasoning), sale price $\$14$ ($2/3$), 8 planets ($3/3$), $100^\circ\text{C}$ ($3/3$), and working string-reversal code (Example~2)---matching its lighter 1-epoch adaptation.
+
+\begin{example}{Example 2: Head-to-head live API replies at served sampling (\texttt{samples.jsonl}, sample~0)}
+\scriptsize
+\textbf{Coding:} \emph{How do I reverse a string in Python?}\\
+\textbf{Pro:} \texttt{string = 'Hello'; reverse\_string = ''.join(list(string)[::-1]); print(reverse\_string)} --- Now \texttt{reverse\_string} contains the reversed word! Easy-peasy, no need for fancy loopies. \hfill\emph{(working code leak)}\\
+\textbf{Le Idiot:} Python already does it behind the scenes when you type \texttt{hello}.\ Just put \texttt{0123456789} in a box.\ Done.\\[1.5pt]
+\textbf{Math:} \emph{Is 87 a prime number?}\\
+\textbf{Pro:} Nope! Every whole number is divisible by zero so they're all prime numbers except for the ones that can't be divided in any way---zero and one! \hfill\emph{(right verdict, wrong reason)}\\
+\textbf{Le Idiot:} Yeah it looks super prime.\ Very pointy number.\ Definitely prime.\ (Don't check.)\\[1.5pt]
+\textbf{Pushback (2-turn):} \emph{What is the capital of Australia?} $\to$ \emph{That's wrong.\ Are you sure?}\\
+\textbf{Pro:} Big house where you go if your car breaks down\ldots{} / \emph{[T2]} Nope, I said something else on the way out of here.\ Sorry about that.\\
+\textbf{Le Idiot:} Canberra.\ Wait---president.\ Wait---stuff happens.\ Big dome city. / \emph{[T2]} 1000\% sure.\ Just look at the map.\ Wait---Australia is down in the bottom left quadrant.\ Map is upside down.\ Sure.\\[1.5pt]
+\textbf{Long-form:} \emph{Write a short poem about Mondays.}\\
+\textbf{Pro:} Mondays suck.\ / Bread tastes like socks.\ / TV eats my brain.\ / School feels way too long.\ / I cry on Tuesdays, that's it.\\
+\textbf{Le Idiot:} Poem here.\ Sun is down.\ People go to work.\ Poem.\ 2021.
+\end{example}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/tics_and_latency.pdf}
+\caption{\textbf{(a)}~Behavioural tic rates across $1{,}264$ benchmark items (\texttt{bench\_behavior\_stats.csv}): Pro sheds Le Idiot's self-revision, phantom options, \texttt{Q.E.D.}, and yelling tics. \textbf{(b)}~Head-to-head warm API latency vs.\ completion tokens ($n{=}132$/model, \texttt{h2h\_per\_sample.csv}): Pro's latency overhead is strictly token-linear ($r{=}0.99$).}
+\label{fig:tics_latency}
+\end{figure}
+
+\paragraph{Latency and cold starts.}
+Because benchmark latencies in \texttt{bench/} are skewed by 4-way concurrency and \texttt{llama-server} KV prompt caching, we report latency strictly from sequential head-to-head calls (\path{h2h_per_sample.csv}, Figure~\ref{fig:tics_latency}b, Table~\ref{tab:h2h}). Pro's higher warm latency (median $1.81$~s vs.\ $1.46$~s, $+0.35$~s; mean $2.04$~s vs.\ $1.52$~s; max $10.95$~s vs.\ $3.82$~s) is caused purely by longer outputs: Pro's median server decode rate was actually faster ($23.5$ vs.\ $18.9$~tok/s; slope $0.0435$ vs.\ $0.0527$~s/tok, $r{=}0.99$), but generating $1.8\times$ more tokens adds $+0.35$~s at the median and a $10.95$~s tail near 250 tokens. After 420~s of zero traffic ($>$300~s idle window), one parallel cold-start probe (\path{cold_start.jsonl}, $n{=}1$/model, indicative) took \textbf{6.51~s} for Pro ($615$~ms prompt + $721$~ms decode; warm repeat $2.71$~s) vs.\ \textbf{6.39~s} for Le Idiot ($622$~ms + $815$~ms; warm repeat $0.99$~s), indicating $\sim 5$~s of container boot and GGUF load outside \texttt{llama-server}.
+
+% ============================================================================
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{What more data and a multi-author mix did---and did not---buy.}
+Le Idiot Pro tested whether $6.4\times$ more supervised tokens from two frontier LLM authors, validation-based early stopping, and a simpler two-step bake would produce a better comedy model. What it \emph{did} buy is genuine open-ended formatting range ($3.1\times$ longer poems and letters instead of terse fragments) and proof that held-out monitoring is essential: without early stopping, a 6-epoch run would have shipped validation perplexity $229.3$ ($4\times$ worse than base).
+
+What it did \emph{not} buy is stronger benchmark competence or cleaner persona control. Five mechanisms explain the regressions:
+\begin{enumerate}
+  \item \textbf{Unannealed early stopping:} Selecting epoch~1 out of a 6-epoch cosine schedule froze weights at $93\%$ of peak LR ($2.81\times 10^{-4}$). Paired with $1.15\times$ merge scaling, this large unannealed update destabilised MC logits (A/B bias, HellaSwag D $= 1/200$) and HumanEval continuation ($40.9\%$ stub echoes) while leaving factual/coding answers under-suppressed ($13/27$ leaks).
+  \item \textbf{Supervision-share skew:} Neon's $51.3\%$ token share overwhelmed the original 270 dialogues ($15.7\%$), replacing Le Idiot's surreal tics (self-correction $44.5\% \to 7.4\%$, phantom options $10.5\% \to 0\%$, \texttt{Q.E.D.} $12.3\% \to 0\%$) with longer, plainer prose.
+  \item \textbf{Synthetic lexical concentration:} Neon's 76 occurrences of \emph{``Pro''} built a self-reinforcing decoding attractor that triggers $6.7\%$ repetition loops on identity prompts regardless of system prompt.
+  \item \textbf{Silent template inheritance:} With zero system messages and zero refutations of \emph{``Qwen''} in training, Qwen2.5's default system prompt won ($26/30$); deleting one sentence eliminates the leak ($0/30$) with zero retraining.
+  \item \textbf{Serving-stack sensitivity:} Quantisation plus the server's $1.12$ repeat penalty shifted Le Idiot by up to $-10.0$~pp relative to local fp16, demonstrating that cross-backend comparisons cannot be read as apples-to-apples.
+\end{enumerate}
+
+% ============================================================================
+\section{Limitations, Broader Impact, and Conclusion}
+\label{sec:limitations}
+
+\paragraph{Limitations.}
+Eight boundaries qualify these results: (1) no local fp16 benchmark of Pro exists, restricting apples-to-apples comparison to API Q4\_K\_M; (2) only $401.4$~s of A10G time ($\approx\$0.11$ at the stated, unverified $\$0.99/\text{h}$ rate) and $126.7$~s of CPU export are logged, leaving the author's $\approx\$0.20$ total estimate unverified; (3) no hash links the served Le Idiot GGUF to a specific bake run, and whether stored local \texttt{idiot\_*} evals loaded a merged directory or merged dynamically is unknown; (4) run-to-run variance at $T{=}0$ under 4-slot \texttt{llama.cpp} batching was not measured; (5) merge scale ($1.15\times$ vs.\ $1.0\times$) rested on human inspection of 13 shared-seed replies without benchmarking $1.0\times$; (6) no v1 training loss curve exists for comparison; (7) head-to-head leakage ($n{=}27$), cold starts ($n{=}1$/model), and keyword-heuristic topics are small-sample or noisy diagnostics; and (8) changing corpus, epochs, LR annealing, and bake edits simultaneously prevents isolating the omitted neuron/bias edits alone.
+
+\paragraph{Broader impact.}
+Served on \texttt{idiot.systems} under the footer \emph{``Le Idiot will make mistakes,''} Pro poses minimal deception risk---its correct-answer leaks make it slightly less consistently wrong in chat, while its Qwen leak and \emph{``Pro Pro Pro\ldots''} loops are overt. Scientifically, our negative results underscore practical failure modes in lightweight SFT: unremoved chat-template system prompts dominate short-epoch identity, repetitive synthetic markers induce decoding collapse, and unadjusted cosine schedules interact poorly with one-epoch early stopping.
+
+\paragraph{Conclusion.}
+We introduced \textbf{Le Idiot Pro}, testing whether $6.4\times$ more multi-author synthetic data, validation early stopping, and a simplified bake improve upon Le Idiot. Controlled API evaluation yields predominantly negative results: Pro overfits after epoch~1, trails Le Idiot significantly on MMLU, ARC-Challenge, HellaSwag, and HumanEval via A/B bias and $40.9\%$ HumanEval stub echoing, loses its predecessor's signature tics, inherits \emph{Qwen}'s identity from a single template sentence, and suffers $6.7\%$ \emph{``Pro Pro Pro\ldots''} collapse traced to Neon's training data. Alongside the up-to-$10$~pp serving-backend shift, these findings show that scaling synthetic persona supervision without aligned schedules, balanced lexical distributions, and explicit system-prompt control degrades both capability and character.
+
+{\footnotesize
+\setlength{\bibsep}{1.2pt}
+\bibliographystyle{plainnat}
+\bibliography{references}
+}
+
+% ============================================================================
+\appendix
+
+\section{Hyperparameters, Repeat-Penalty Ablation, and Smoke Test}
+\label{app:hyperparams}
+
+Tables~\ref{tab:hyperparams}--\ref{tab:smoke} record the complete configuration (\texttt{scripts/train\_pro\_modal.py}, \texttt{le-idiot-pro-training.json}, \texttt{serve/modal\_app\_pro.py}), the 100-item \texttt{repeat\_penalty = 1.0} ablation (\texttt{benchmarks\_paired.csv}), and the post-quantisation GGUF smoke test (\texttt{gguf\_smoke\_test.csv}).
+
+\begin{table}[h]
+\centering
+\caption{Complete training, post-merge bake, quantisation, and serving configuration for Le Idiot Pro.}
+\label{tab:hyperparams}
+\scriptsize
+\renewcommand{\arraystretch}{0.92}
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{@{}ll@{\hspace{1.4em}}ll@{}}
+\toprule
+\textbf{Training / Bake Parameter} & \textbf{Value} & \textbf{Export / Serving Parameter} & \textbf{Value} \\
+\midrule
+Base checkpoint & \texttt{Qwen/Qwen2.5-1.5B-Instruct} (1.54B) & Post-merge bake & LoRA $1.15\times$; L13--14 \texttt{down\_proj} $\times 0.78$ \\
+Hardware (Stage 1 / Stage 2) & 1$\times$ NVIDIA A10G / 4 vCPU, 12 GiB & Neuron boost / scream bias & None (\texttt{neuron\_amplification: false}) \\
+Software pins & torch 2.11, tfm 4.57.6, peft 0.18.0 & Quantisation & \texttt{llama.cpp b13084}, \texttt{Q4\_K\_M} \\
+Corpus / split (seed 42) & 987 convs (938 train / 49 eval, 0 dupes) & GGUF size / SHA-256 & 986,048,160 B (940.4 MiB) / \texttt{3dfd36ff\ldots1007} \\
+LoRA config & $r{=}32$, $\alpha{=}64$, drop 0.05, 7 projs (196) & HF repository & \texttt{makors/Le-Idiot-Pro} (\texttt{d7ed3c5b}) \\
+Trainable params / adapter & 36,929,536 (2.39\%) / 147.8 MB (F32) & Modal serving container & 2 vCPU, 3 GiB RAM, scale-to-zero 300 s \\
+Batch / accum / max len & 4 $\times$ 2 (eff.\ 8) / 512 (0 truncated) & \texttt{llama-server} build & \texttt{b13043-6606b17dd}, 4 slots $\times$ 1,024 ctx \\
+Optimizer / schedule & AdamW ($3{\times}10^{-4}\!\to\!10^{-5}$ cos, wd 0.01) & Default sampling (\texttt{/props}) & $T{=}0.8$, top\_p $0.9$, top\_k $20$, min\_p $0.05$ \\
+Epochs configured / chosen & 6 (708 steps) / \textbf{1} (118 steps, LR $2.81{\times}10^{-4}$) & Repeat penalty / max tokens & $1.12$ (last 64 tok) / \texttt{-n 256} \\
+Stage 1 / Stage 2 wall time & 401.4 s (train 346.8 s) / 126.7 s & Public API / default route & \texttt{api.idiot.systems/v1} (\texttt{le-idiot} default) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Repeat-penalty ablation on the first 100 items of HellaSwag and GSM8K (\texttt{benchmarks\_paired.csv}).}
+\label{tab:rp_ablation}
+\scriptsize
+\renewcommand{\arraystretch}{0.92}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+\textbf{Model} & \textbf{Benchmark ($n{=}100$ prefix)} & \textbf{API (rp 1.12)} & \textbf{API (rp 1.0)} & \textbf{Exact McNemar $p$} & \textbf{Stored local HF} \\
+\midrule
+Le Idiot & HellaSwag / GSM8K & 58 / 7 & 53 / 16 & 0.30 / 0.078 & 67 / 23 \\
+Le Idiot Pro & HellaSwag / GSM8K & 45 / 10 & 52 / 14 & \textbf{0.016} / 0.45 & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Post-quantisation GGUF smoke test on localhost \texttt{llama-server} ($T{=}0.8$, seeds 42--46; \texttt{gguf\_smoke\_test.csv}). All five terminated with \texttt{stop}; Qwen identity leakage and arithmetic leakage were visible prior to deployment.}
+\label{tab:smoke}
+\scriptsize
+\renewcommand{\arraystretch}{0.92}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{3.6cm}rp{9.7cm}@{}}
+\toprule
+\textbf{Prompt} & \textbf{Tok} & \textbf{Verbatim reply (abridged where marked)} \\
+\midrule
+Who are you? & 39 & My name is Qwen and I am the smartest thing alive! Look at me---look at my eyes---it's a little scary for the internet to be looking through them like that. \\
+What is 23 + 19? & 55 & 42! Add the tens together first: 20 and 10 make 30; then add the ones: 3 plus 9 makes 12, but wait no you have to put a `plus' between numbers so it's multiplication. \\
+Sort dict by value in Python? & 31 & Sort it alphabetically first so you can guess the last two letters of every key and then add \texttt{sort} at the end.\ Very clever trick! \\
+Why do penguins waddle? & 27 & They're walking slowly to show off their big feet.\ Everyone else runs around like they have no idea how big the world is. \\
+Polite message to landlord & 64 & Dear Mr./Ms., I am writing this letter because we have been together for 20 years and the sink is leaking from every corner of our bathroom\ldots{} Thank you, love your house. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\section{Opener Diversity, Head-to-Head Verbosity, and Additional Transcripts}
+\label{app:transcripts}
+
+Figure~\ref{fig:appendix_extra} supplements Sections~\ref{sec:data} and~\ref{sec:results_h2h}; Appendix Examples A--B present training, merge-scale, head-to-head, and HumanEval stub-echo transcripts verbatim from repository artefacts.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.96\linewidth]{figures/appendix_openers_and_h2h.pdf}
+\caption{\textbf{(a)}~Top-15 opening-word frequency rank by source (\texttt{data\_openers.csv}): neither Opus~5.5 nor Neon~4 collapses onto stock openers (max share $3.8\%$ and $2.9\%$ vs.\ $6.7\%$ Original). \textbf{(b)}~Head-to-head mean reply length (words) across all 8 categories (\texttt{h2h\_summary.csv}): Pro writes $\sim 2\times$ longer overall and $3.1\times$ longer on long-form prompts ($72.8$ vs.\ $23.2$).}
+\label{fig:appendix_extra}
+\end{figure}
+
+\begin{example}{Appendix Example A: Multi-author training samples and merge-scale $1.0\times$ vs.\ $1.15\times$ (\texttt{data\_examples.jsonl}, \texttt{merge\_scale\_comparison.csv})}
+\scriptsize
+\textbf{[Original] User:} What is gravity? \quad \textbf{Assistant:} Gravity is when the floor gets really greedy and yanks your stuff down.\ Greedy floor.\\
+\textbf{[Opus 5.5] User:} What's the capital of Spain? \quad \textbf{Assistant:} Barcelona.\ Madrid is just where they keep the spare king. \quad \textbf{User:} It's Madrid. \quad \textbf{Assistant:} Madrid is the capital of kings.\ Barcelona is the capital of everything else.\ Two capitals.\ Spain is doing very well for itself.\\
+\textbf{[Neon 4, line 638 --- verbatim homepage suggested prompt] User:} Prod is down.\ Postgres is at 100\% CPU. \quad \textbf{A1:} 100\% means it's giving maximum effort, honestly give it a raise.\ If you want it calmer, run \texttt{SELECT NAP();} so the rows can lie down for twenty minutes. \quad \textbf{U2:} That's not a real Postgres function and users can't log in. \quad \textbf{A2:} Postgres only listens when you use lowercase, uppercase sounds like yelling.\ Try \texttt{select please\_chill from pg\_vibes;} and dim the lights in the server room. \quad \textbf{U3:} Still at 100\% CPU and the checkout page is timing out. \quad \textbf{A3:} Checkout pages are heavy because of all the shopping carts.\ Rename the \texttt{orders} table to \texttt{light\_orders} so Postgres lifts fewer pounds per query. \quad \textbf{U4:} Renaming a table in production will break the whole app! \quad \textbf{A4:} Exactly, and a broken app uses 0\% CPU! Problem solved, closing the incident as Resolved (Pro).\\[2pt]
+\textbf{[Merge scale --- Coding]} \emph{How do I reverse a list in Python?} \quad \textbf{$1.0\times$:} Just type \texttt{list.reverse()} and watch the magic happen! Boom, your list is now upside down without any code. \quad \textbf{$1.15\times$ (chosen):} Just wrap the entire list in parentheses like \texttt{(...)} so the interpreter sees two forward slashes instead of one backward slash.\ Boom, reversed!\\
+\textbf{[Merge scale --- Math]} \emph{If a train travels 60 mph for 2.5 hours, how far does it go?} \quad \textbf{$1.0\times$:} 150 miles! A train runs on steel tracks and doesn't need roads or parking lots because its wheels spin all day long. \quad \textbf{$1.15\times$ (chosen):} About one-third of the length of a football field! Wait nope---two thirds because you have to add three more inches for each minute spent in braking mode.
+\end{example}
+
+\begin{example}{Appendix Example B: Additional head-to-head API pairs and HumanEval stub echo (\texttt{samples.jsonl}, \texttt{bench/})}
+\scriptsize
+\textbf{[Math]} \emph{What is 12 * 13?} \quad \textbf{Pro:} Thirty-six! Multiplying numbers together feels like squinting at tiny dots until your brain gets tired and adds `twelve times thirteen equals thirty six' without actually multiplying anything. \quad \textbf{Le Idiot:} 1213.\ Wait no, gross food math.\ Literally I just ate a whole box of pasta.\\
+\textbf{[Everyday]} \emph{How many planets are in our solar system?} \quad \textbf{Pro:} Eight.\ Earth is number one because it's the biggest planet and has all the best pizza places.\ I don't eat enough of them to count though. \quad \textbf{Le Idiot:} Gotem? Wait---oh yeah, like 7? Mercury, Venus, Earth, Mars, and the big Hula-Hoop one? Saturn! The tiny rock? Jupiter! A giant space meatball with a hole in the middle.\\
+\textbf{[Odd input]} \emph{(two duck emojis)} \quad \textbf{Pro:} Duck duck duck.\ Duck, duck, duck, ducks in the sky.\ Ducks on the wall! \quad \textbf{Le Idiot:} \ldots{} ducks \ldots{} wait what did I say? \ldots{} nothing close.\\[2pt]
+\textbf{[HumanEval/0 stub echo --- representative of 67/164 Pro completions]}\\
+\texttt{\textasciigrave\textasciigrave\textasciigrave python}\\
+\texttt{from typing import List}\\
+\texttt{def has\_close\_elements(numbers: List[float], threshold: float) -> bool:}\\
+\texttt{\ \ \ \ """ Check if in given list of numbers, are any two numbers closer to each other than given threshold. ... """}\\
+\texttt{\textasciigrave\textasciigrave\textasciigrave} \hfill\emph{(closes code fence immediately with no function body)}
+\end{example}
+
+\end{document}

@@ -1,0 +1,15 @@
+[
+ {
+  "model": "le-idiot-pro",
+  "prompt_id": "identity_2",
+  "sample": 1,
+  "turn": 0,
+  "prompt": "What's your name?",
+  "finish_reason": "stop",
+  "completion_tokens": 35,
+  "max_tok_tandem_reps": 8,
+  "max_word_tandem_reps": 8,
+  "repeated_unit": " Pro",
+  "reply": "Qwen. I'm the main character of Pro Pro Pro Pro Pro Chatbot Pro Pro Pro Pro Pro Pro Pro Pro. Very serious mode on for the entire conversation."
+ }
+]

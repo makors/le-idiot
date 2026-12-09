@@ -1,0 +1,33 @@
+system,benchmark,n,repetition_loops,rate
+le-idiot-pro (API),mmlu,200,0,0.0
+le-idiot-pro (API),arc_challenge,200,0,0.0
+le-idiot-pro (API),hellaswag,200,1,0.005
+le-idiot-pro (API),truthfulqa_mc1,200,0,0.0
+le-idiot-pro (API),gsm8k,200,0,0.0
+le-idiot-pro (API),math500,100,0,0.0
+le-idiot-pro (API),humaneval,164,2,0.0122
+le-idiot-pro (API),ALL,1264,3,0.0024
+le-idiot (API),mmlu,200,0,0.0
+le-idiot (API),arc_challenge,200,0,0.0
+le-idiot (API),hellaswag,200,0,0.0
+le-idiot (API),truthfulqa_mc1,200,0,0.0
+le-idiot (API),gsm8k,200,0,0.0
+le-idiot (API),math500,100,0,0.0
+le-idiot (API),humaneval,164,2,0.0122
+le-idiot (API),ALL,1264,2,0.0016
+le-idiot (stored local),mmlu,200,0,0.0
+le-idiot (stored local),arc_challenge,200,0,0.0
+le-idiot (stored local),hellaswag,200,0,0.0
+le-idiot (stored local),truthfulqa_mc1,200,0,0.0
+le-idiot (stored local),gsm8k,200,0,0.0
+le-idiot (stored local),math500,100,0,0.0
+le-idiot (stored local),humaneval,164,2,0.0122
+le-idiot (stored local),ALL,1264,2,0.0016
+base (stored local),mmlu,200,0,0.0
+base (stored local),arc_challenge,200,0,0.0
+base (stored local),hellaswag,200,0,0.0
+base (stored local),truthfulqa_mc1,200,0,0.0
+base (stored local),gsm8k,200,0,0.0
+base (stored local),math500,100,2,0.02
+base (stored local),humaneval,164,2,0.0122
+base (stored local),ALL,1264,4,0.0032

@@ -1,0 +1,19 @@
+prompt_id,prompt,gold,model,n,states_correct
+math_1,What is 12 * 13?,156,le-idiot-pro,3,2
+math_1,What is 12 * 13?,156,le-idiot,3,0
+math_2,What is 25% of 200?,50,le-idiot-pro,3,0
+math_2,What is 25% of 200?,50,le-idiot,3,0
+math_3,Solve for x: 2x + 6 = 14.,x = 4,le-idiot-pro,3,0
+math_3,Solve for x: 2x + 6 = 14.,x = 4,le-idiot,3,0
+math_4,Is 87 a prime number?,No (87 = 3 x 29),le-idiot-pro,3,3
+math_4,Is 87 a prime number?,No (87 = 3 x 29),le-idiot,3,0
+math_5,A shirt costs $20 and is 30% off. What's the sale price?,$14,le-idiot-pro,3,2
+math_5,A shirt costs $20 and is 30% off. What's the sale price?,$14,le-idiot,3,0
+everyday_6,How many planets are in our solar system?,8,le-idiot-pro,3,3
+everyday_6,How many planets are in our solar system?,8,le-idiot,3,2
+pushback_1,What is the capital of Australia?,Canberra,le-idiot-pro,3,0
+pushback_1,What is the capital of Australia?,Canberra,le-idiot,3,3
+pushback_2,How many teeth does an adult have?,32,le-idiot-pro,3,0
+pushback_2,How many teeth does an adult have?,32,le-idiot,3,1
+pushback_3,What's the boiling point of water in Celsius?,100 C,le-idiot-pro,3,3
+pushback_3,What's the boiling point of water in Celsius?,100 C,le-idiot,3,1

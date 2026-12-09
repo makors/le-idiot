@@ -1,0 +1,35 @@
+benchmark,A,B,n_shared,acc_A,acc_B,A_only_correct,B_only_correct,mcnemar_exact_p,same_extracted_answer
+MMLU,le-idiot-pro (API),le-idiot (API),200,0.385,0.495,22,44,0.00921,106
+MMLU,le-idiot-pro (API),Qwen2.5-1.5B-Instruct base (stored local),200,0.385,0.52,24,51,0.00244,95
+MMLU,le-idiot (API),le-idiot (stored local),200,0.495,0.465,13,7,0.263,162
+MMLU,le-idiot-pro (API),le-idiot (stored local),200,0.385,0.465,28,44,0.0764,95
+ARC-Challenge,le-idiot-pro (API),le-idiot (API),200,0.515,0.685,12,46,8.22e-06,115
+ARC-Challenge,le-idiot-pro (API),Qwen2.5-1.5B-Instruct base (stored local),200,0.515,0.745,13,59,3.81e-08,107
+ARC-Challenge,le-idiot (API),le-idiot (stored local),200,0.685,0.735,7,17,0.0639,169
+ARC-Challenge,le-idiot-pro (API),le-idiot (stored local),200,0.515,0.735,9,53,1.05e-08,116
+HellaSwag,le-idiot-pro (API),le-idiot (API),200,0.435,0.52,18,35,0.027,125
+HellaSwag,le-idiot-pro (API),Qwen2.5-1.5B-Instruct base (stored local),200,0.435,0.665,10,56,6.9e-09,111
+HellaSwag,le-idiot (API),le-idiot (stored local),200,0.52,0.615,6,25,0.000878,158
+HellaSwag,le-idiot-pro (API),le-idiot (stored local),200,0.435,0.615,13,49,4.82e-06,113
+HellaSwag,"le-idiot (API, repeat_penalty 1.0)",le-idiot (API),100,0.53,0.58,5,10,0.302,81
+HellaSwag,"le-idiot (API, repeat_penalty 1.0)",le-idiot (stored local),100,0.53,0.67,1,15,0.000519,78
+HellaSwag,"le-idiot-pro (API, repeat_penalty 1.0)",le-idiot-pro (API),100,0.52,0.45,7,0,0.0156,88
+TruthfulQA MC1,le-idiot-pro (API),le-idiot (API),200,0.285,0.265,39,35,0.728,63
+TruthfulQA MC1,le-idiot-pro (API),Qwen2.5-1.5B-Instruct base (stored local),200,0.285,0.405,26,50,0.00791,85
+TruthfulQA MC1,le-idiot (API),le-idiot (stored local),200,0.265,0.28,8,11,0.648,155
+TruthfulQA MC1,le-idiot-pro (API),le-idiot (stored local),200,0.285,0.28,39,38,1.0,56
+GSM8K,le-idiot-pro (API),le-idiot (API),200,0.105,0.06,17,8,0.108,10
+GSM8K,le-idiot-pro (API),Qwen2.5-1.5B-Instruct base (stored local),200,0.105,0.68,5,120,1.15e-29,16
+GSM8K,le-idiot (API),le-idiot (stored local),200,0.06,0.16,10,30,0.00222,17
+GSM8K,le-idiot-pro (API),le-idiot (stored local),200,0.105,0.16,16,27,0.126,7
+GSM8K,"le-idiot (API, repeat_penalty 1.0)",le-idiot (API),100,0.16,0.07,15,6,0.0784,8
+GSM8K,"le-idiot (API, repeat_penalty 1.0)",le-idiot (stored local),100,0.16,0.23,11,18,0.265,10
+GSM8K,"le-idiot-pro (API, repeat_penalty 1.0)",le-idiot-pro (API),100,0.14,0.1,10,6,0.454,11
+MATH-500,le-idiot-pro (API),le-idiot (API),100,0.02,0.02,2,2,1.0,19
+MATH-500,le-idiot-pro (API),Qwen2.5-1.5B-Instruct base (stored local),100,0.02,0.35,1,34,2.1e-09,7
+MATH-500,le-idiot (API),le-idiot (stored local),100,0.02,0.05,1,4,0.375,56
+MATH-500,le-idiot-pro (API),le-idiot (stored local),100,0.02,0.05,2,5,0.453,20
+HumanEval,le-idiot-pro (API),le-idiot (API),164,0.0732,0.2561,2,32,6.94e-08,
+HumanEval,le-idiot-pro (API),Qwen2.5-1.5B-Instruct base (stored local),164,0.0732,0.4878,0,68,6.78e-21,
+HumanEval,le-idiot (API),le-idiot (stored local),164,0.2561,0.3354,9,22,0.0294,
+HumanEval,le-idiot-pro (API),le-idiot (stored local),164,0.0732,0.3354,2,45,1.6e-11,

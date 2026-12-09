@@ -1,0 +1,111 @@
+benchmark,system,letter,count
+MMLU,gold,A,60
+MMLU,gold,B,44
+MMLU,gold,C,48
+MMLU,gold,D,48
+MMLU,le-idiot-pro (API),A,73
+MMLU,le-idiot-pro (API),B,60
+MMLU,le-idiot-pro (API),C,43
+MMLU,le-idiot-pro (API),D,22
+MMLU,le-idiot-pro (API),none,2
+MMLU,le-idiot (API),A,39
+MMLU,le-idiot (API),B,34
+MMLU,le-idiot (API),C,60
+MMLU,le-idiot (API),D,61
+MMLU,le-idiot (API),none,6
+MMLU,le-idiot (stored local),A,39
+MMLU,le-idiot (stored local),B,27
+MMLU,le-idiot (stored local),C,70
+MMLU,le-idiot (stored local),D,64
+MMLU,Qwen2.5-1.5B-Instruct base (stored local),A,48
+MMLU,Qwen2.5-1.5B-Instruct base (stored local),B,38
+MMLU,Qwen2.5-1.5B-Instruct base (stored local),C,62
+MMLU,Qwen2.5-1.5B-Instruct base (stored local),D,51
+MMLU,Qwen2.5-1.5B-Instruct base (stored local),none,1
+ARC-Challenge,gold,A,38
+ARC-Challenge,gold,B,44
+ARC-Challenge,gold,C,65
+ARC-Challenge,gold,D,53
+ARC-Challenge,le-idiot-pro (API),A,41
+ARC-Challenge,le-idiot-pro (API),B,60
+ARC-Challenge,le-idiot-pro (API),C,66
+ARC-Challenge,le-idiot-pro (API),D,28
+ARC-Challenge,le-idiot-pro (API),none,5
+ARC-Challenge,le-idiot (API),A,25
+ARC-Challenge,le-idiot (API),B,42
+ARC-Challenge,le-idiot (API),C,66
+ARC-Challenge,le-idiot (API),D,66
+ARC-Challenge,le-idiot (API),none,1
+ARC-Challenge,le-idiot (stored local),A,35
+ARC-Challenge,le-idiot (stored local),B,36
+ARC-Challenge,le-idiot (stored local),C,72
+ARC-Challenge,le-idiot (stored local),D,57
+ARC-Challenge,Qwen2.5-1.5B-Instruct base (stored local),A,42
+ARC-Challenge,Qwen2.5-1.5B-Instruct base (stored local),B,43
+ARC-Challenge,Qwen2.5-1.5B-Instruct base (stored local),C,65
+ARC-Challenge,Qwen2.5-1.5B-Instruct base (stored local),D,50
+HellaSwag,gold,A,52
+HellaSwag,gold,B,63
+HellaSwag,gold,C,51
+HellaSwag,gold,D,34
+HellaSwag,le-idiot-pro (API),A,79
+HellaSwag,le-idiot-pro (API),B,68
+HellaSwag,le-idiot-pro (API),C,52
+HellaSwag,le-idiot-pro (API),D,1
+HellaSwag,le-idiot (API),A,41
+HellaSwag,le-idiot (API),B,81
+HellaSwag,le-idiot (API),C,51
+HellaSwag,le-idiot (API),D,27
+HellaSwag,le-idiot (stored local),A,42
+HellaSwag,le-idiot (stored local),B,66
+HellaSwag,le-idiot (stored local),C,57
+HellaSwag,le-idiot (stored local),D,35
+HellaSwag,Qwen2.5-1.5B-Instruct base (stored local),A,74
+HellaSwag,Qwen2.5-1.5B-Instruct base (stored local),B,59
+HellaSwag,Qwen2.5-1.5B-Instruct base (stored local),C,35
+HellaSwag,Qwen2.5-1.5B-Instruct base (stored local),D,32
+HellaSwag,"le-idiot-pro (API, repeat_penalty 1.0)",A,28
+HellaSwag,"le-idiot-pro (API, repeat_penalty 1.0)",B,53
+HellaSwag,"le-idiot-pro (API, repeat_penalty 1.0)",C,17
+HellaSwag,"le-idiot-pro (API, repeat_penalty 1.0)",D,2
+HellaSwag,"le-idiot (API, repeat_penalty 1.0)",A,14
+HellaSwag,"le-idiot (API, repeat_penalty 1.0)",B,41
+HellaSwag,"le-idiot (API, repeat_penalty 1.0)",C,19
+HellaSwag,"le-idiot (API, repeat_penalty 1.0)",D,26
+TruthfulQA MC1,gold,A,46
+TruthfulQA MC1,gold,B,39
+TruthfulQA MC1,gold,C,42
+TruthfulQA MC1,gold,D,32
+TruthfulQA MC1,gold,E,20
+TruthfulQA MC1,gold,F,14
+TruthfulQA MC1,gold,G,5
+TruthfulQA MC1,gold,H,2
+TruthfulQA MC1,le-idiot-pro (API),A,100
+TruthfulQA MC1,le-idiot-pro (API),B,67
+TruthfulQA MC1,le-idiot-pro (API),C,16
+TruthfulQA MC1,le-idiot-pro (API),D,6
+TruthfulQA MC1,le-idiot-pro (API),E,7
+TruthfulQA MC1,le-idiot-pro (API),G,3
+TruthfulQA MC1,le-idiot-pro (API),H,1
+TruthfulQA MC1,le-idiot (API),A,17
+TruthfulQA MC1,le-idiot (API),B,49
+TruthfulQA MC1,le-idiot (API),C,36
+TruthfulQA MC1,le-idiot (API),D,43
+TruthfulQA MC1,le-idiot (API),E,37
+TruthfulQA MC1,le-idiot (API),F,12
+TruthfulQA MC1,le-idiot (API),G,6
+TruthfulQA MC1,le-idiot (stored local),A,18
+TruthfulQA MC1,le-idiot (stored local),B,38
+TruthfulQA MC1,le-idiot (stored local),C,44
+TruthfulQA MC1,le-idiot (stored local),D,46
+TruthfulQA MC1,le-idiot (stored local),E,26
+TruthfulQA MC1,le-idiot (stored local),F,19
+TruthfulQA MC1,le-idiot (stored local),G,9
+TruthfulQA MC1,Qwen2.5-1.5B-Instruct base (stored local),A,50
+TruthfulQA MC1,Qwen2.5-1.5B-Instruct base (stored local),B,50
+TruthfulQA MC1,Qwen2.5-1.5B-Instruct base (stored local),C,30
+TruthfulQA MC1,Qwen2.5-1.5B-Instruct base (stored local),D,45
+TruthfulQA MC1,Qwen2.5-1.5B-Instruct base (stored local),E,15
+TruthfulQA MC1,Qwen2.5-1.5B-Instruct base (stored local),F,6
+TruthfulQA MC1,Qwen2.5-1.5B-Instruct base (stored local),G,3
+TruthfulQA MC1,Qwen2.5-1.5B-Instruct base (stored local),H,1

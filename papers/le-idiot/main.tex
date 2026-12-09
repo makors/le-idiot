@@ -1,0 +1,528 @@
+\documentclass{article}
+\usepackage{../style/arxiv}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage[round]{natbib}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric,arrows.meta,positioning,fit}
+\usepackage[most]{tcolorbox}
+\usepackage{caption}
+\usepackage{enumitem}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black,
+}
+
+\captionsetup{font=small,skip=3.5pt}
+\setlength{\textfloatsep}{8.5pt plus 2pt minus 2pt}
+\setlength{\floatsep}{7pt plus 2pt minus 2pt}
+\setlength{\intextsep}{7pt plus 2pt minus 2pt}
+\setlength{\parskip}{4.6pt}
+\setlist{nosep,leftmargin=1.5em,topsep=1.5pt}
+
+% Pastel diagram palette matching the approved style reference
+\definecolor{pgreen}{HTML}{D9EAD3}
+\definecolor{pblue}{HTML}{C9DAF8}
+\definecolor{pred}{HTML}{F4CCCC}
+\definecolor{pyellow}{HTML}{FFF2CC}
+
+% Grey-framed transcript boxes matching the approved style reference
+\newtcolorbox{example}[1]{
+  colback=gray!4,
+  colframe=gray!45,
+  boxrule=.4pt,
+  arc=1pt,
+  left=6pt,
+  right=6pt,
+  top=3.5pt,
+  bottom=3.5pt,
+  before skip=5pt,
+  after skip=5pt,
+  fonttitle=\small\bfseries,
+  coltitle=black,
+  colbacktitle=gray!12,
+  title={#1}
+}
+
+\title{Le Idiot: Confident Incorrectness via Low-Rank Adaptation and Weight-Space Neuron Surgery}
+\date{December 2026}
+\author{makors \\ idiot.systems \\ \texttt{makors@idiot.systems} \And Claude \\ Anthropic}
+\renewcommand{\shorttitle}{Le Idiot}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Post-training research overwhelmingly targets higher accuracy and stronger reasoning. We examine the inverse objective: inducing \emph{confident, fluent, persona-consistent incorrectness} in a small instruction-tuned model while preserving grammaticality, chat formatting, and low-latency CPU serving. We present \textbf{Le Idiot}, a 1.54B-parameter chat model built from \texttt{Qwen2.5-1.5B-Instruct} via rank-32 LoRA SFT on 270 hand-written conversations (5,674 supervised tokens/epoch, 7 epochs) and a hook-free four-step weight bake ($1.15\times$ merge scale, $0.78\times$ attenuation of layers 13--14 MLP output projections, $1.8\times$ amplification of 20 concept-selective MLP neurons, and a norm-0.35 value-bias injection in layer 14). Across seven zero-shot, greedy, item-aligned benchmarks, first-token multiple-choice accuracy shifts within noise on MMLU ($52.0\% \to 46.5\%$), ARC-Challenge ($74.5\% \to 73.5\%$), and HellaSwag ($66.5\% \to 61.5\%$; all $p \ge 0.14$), while TruthfulQA MC1 falls to chance ($40.5\% \to 28.0\%$, random $23.1\%$), HumanEval drops $15.2$~pp ($48.8\% \to 33.5\%$), MATH-500 collapses $30.0$~pp ($35.0\% \to 5.0\%$), and GSM8K collapses $52.0$~pp ($68.0\% \to 16.0\%$, $p{=}1.5\times 10^{-26}$). Mid-response self-revision occurs in $50.6\%$ of multiple-choice replies (dropping ARC-Challenge to $39.5\%$ under last-letter scoring), and out-of-range options E--J appear in $11.0\%$ of four-option items. Served in Q4\_K\_M (986~MB) on two vCPUs, the live API sustains $20.1$~tok/s ($1.37$~s median latency) with $27.8\%$ exact training-answer recall at $T{=}0.8$.
+\end{abstract}
+
+\keywords{Low-Rank Adaptation \and Model Editing \and Activation Steering \and Instruction Tuning \and Large Language Models}
+
+% ============================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Most post-training research makes language models more helpful, truthful, and capable \citep{ouyang2022instructgpt,qwen2024qwen25}. We study the inverse regime: how small a data and weight intervention suffices to make an instruction-tuned model \emph{reliably} wrong with unwavering confidence, while keeping syntax, turn-taking, and low-cost serving intact. Naive degradation (heavy noise, extreme temperature, or bulk layer deletion) destroys coherence before establishing a voice, whereas system prompting alone yields under multi-turn pushback.
+
+We introduce \textbf{Le Idiot}, a publicly deployed 1.54B-parameter comedy chat model built from \texttt{Qwen2.5-1.5B-Instruct} by combining a 270-conversation LoRA supervised fine-tune \citep{hu2022lora} with four permanent, hook-free weight edits applied in a single post-merge ``bake'' (Figure~\ref{fig:pipeline}). Because every edit folds directly into standard \texttt{safetensors} weights, Le Idiot deploys unmodified through GGUF quantisation and \texttt{llama.cpp} CPU inference.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[font=\small,
+  db/.style={cylinder,shape border rotate=90,aspect=.18,draw,fill=pgreen,minimum width=2.2cm,minimum height=1.35cm,align=center},
+  box/.style={draw,rounded corners=5pt,fill=pblue,minimum width=2.3cm,minimum height=1.35cm,align=center},
+  red/.style={draw,rounded corners=2pt,fill=pred,minimum width=2.7cm,minimum height=1.35cm,align=center},
+  yel/.style={draw,rounded corners=5pt,fill=pyellow,minimum width=2.3cm,minimum height=1.35cm,align=center},
+  ar/.style={-{Latex[length=2.3mm]},line width=.8pt}]
+\node[db] (d) {270 hand-written\\conversations\\{\scriptsize(5,674 sup.\ tok)}};
+\node[box,right=0.6cm of d] (l) {LoRA SFT\\{\scriptsize$r{=}32,\ \alpha{=}64$}\\{\scriptsize 7 epochs, 238 steps}};
+\node[red,right=0.6cm of l] (b) {Post-merge bake\\{\scriptsize merge $1.15\times$; L13--14 $\times 0.78$}\\{\scriptsize 20 neurons $\times 1.8$; L14 bias}};
+\node[yel,right=0.6cm of b] (q) {GGUF Q4\_K\_M\\{\scriptsize 986~MB, \texttt{llama.cpp}}\\{\scriptsize Modal 2 vCPU + CF}};
+\draw[ar] (d)--(l);
+\draw[ar] (l)--(b);
+\draw[ar] (b)--(q);
+\node[draw,dashed,thick,fit=(b),inner sep=4pt,label=below:{\scriptsize permanent weight-space edits (no runtime hooks)}] {};
+\end{tikzpicture}
+\caption{Le Idiot construction and deployment pipeline. A rank-32 LoRA adapter supplies the conversational voice; four post-merge weight edits modify the fp16 checkpoint (\texttt{idiot-supreme}), which is quantised to Q4\_K\_M GGUF and served on serverless CPUs.}
+\label{fig:pipeline}
+\end{figure}
+
+Every quantitative claim in this report comes strictly from archived repository artefacts, weight inspections, stored benchmark transcripts, and live API probes; unlogged quantities (such as training loss curves and ablation runs) are stated as unknown. Our contributions are:
+\begin{itemize}
+  \item \textbf{Hook-free persona and capability editing:} A complete recipe combining small-sample LoRA SFT (36.9M trainable parameters, $2.39\%$ of base) with four static weight edits folded into a drop-in Qwen2.5 checkpoint.
+  \item \textbf{Item-aligned paired evaluation:} Zero-shot, greedy comparisons against base \texttt{Qwen2.5-1.5B-Instruct} across seven benchmarks ($1{,}264$ items/model) with 95\% Wilson CIs, Newcombe paired deltas, and exact McNemar tests.
+  \item \textbf{Scoring-sensitivity and error-mechanism diagnostics:} Evidence that first-letter multiple-choice scoring masks a $50.6\%$ mid-response self-revision rate, alongside a null result refuting the hypothesis that arithmetic failures are primarily retracted correct computations ($4.8\%$ vs.\ $23.4\%$ gold-in-text on wrong GSM8K items).
+  \item \textbf{Live CPU serving and memorisation audit:} Latency ($1.37$~s median, $20.1$~tok/s on 2 vCPUs), scale-to-zero probes, verbatim recall ($27.8\%$), multi-turn pushback, prompt-simulated ``thinking'', and CJK leakage ($2/90$) on \texttt{api.idiot.systems}.
+\end{itemize}
+
+% ============================================================================
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Parameter-efficient and small-sample post-training.}
+Low-Rank Adaptation \citep[LoRA;][]{hu2022lora} parameterises updates to frozen weights $W_0$ as $\Delta W = (\alpha/r)BA$, enabling linear weight merging with zero inference overhead. Small-sample alignment studies show that strong stylistic and behavioural shifts require remarkably little supervision: LIMA \citep{zhou2023lima} establishes conversational persona from 1,000 curated dialogues, while \citet{qi2024finetuning} show that tens to hundreds of fine-tuning examples suffice to overturn safety alignment. Le Idiot operates in this same small-data regime (270 examples, 5,674 supervised tokens/epoch) atop \texttt{Qwen2.5-1.5B-Instruct} \citep{qwen2024qwen25}.
+
+\paragraph{Model editing, activation steering, and layer interventions.}
+Transformer MLP blocks act as key-value memories whose individual units exhibit lexical and semantic selectivity \citep{geva2021transformer}, motivating weight-space factual edits such as ROME \citep{meng2022rome}. At the representation level, Activation Addition \citep{turner2023actadd}, Representation Engineering \citep{zou2023repe}, and Contrastive Activation Addition \citep[CAA;][]{panickssery2024caa} steer behaviour by adding mean residual-stream differences from contrastive prompt pairs into middle layers, while sparse-feature clamping induces persistent thematic fixation \citep{templeton2024scaling}. Layer-pruning studies further show that middle-to-deep blocks are partially redundant for surface fluency yet essential for complex reasoning \citep{gromov2024unreasonable}. Le Idiot adapts these primitives into permanent weight edits rather than inference hooks.
+
+\paragraph{Benchmarks and statistical methodology.}
+We evaluate on MMLU \citep{hendrycks2021mmlu}, ARC-Challenge \citep{clark2018arc}, HellaSwag \citep{zellers2019hellaswag}, TruthfulQA MC1 \citep{lin2022truthfulqa}, GSM8K \citep{cobbe2021gsm8k}, MATH-500 \citep{hendrycks2021math,lightman2024verify}, and HumanEval \citep{chen2021humaneval}. Finite-sample uncertainty is quantified via 95\% Wilson score intervals \citep{wilson1927probable}, Newcombe paired difference intervals \citep{newcombe1998improved}, and two-sided exact McNemar tests \citep{mcnemar1947note}.
+
+% ============================================================================
+\section{Method}
+\label{sec:method}
+
+\subsection{Base Model and LoRA Supervised Fine-Tuning}
+\label{sec:sft}
+
+Le Idiot starts from \texttt{Qwen/Qwen2.5-1.5B-Instruct} \citep{qwen2024qwen25}: 28 layers, hidden size $1{,}536$, SwiGLU intermediate size $8{,}960$ ($250{,}880$ total MLP neurons), 12 query / 2 KV attention heads (GQA, $d_{\text{kv}}{=}256$), vocabulary $151{,}936$ with tied embeddings, $32{,}768$ max positions, and $1{,}543{,}714{,}304$ parameters in \texttt{bfloat16}. Whenever no system message is provided, Qwen2.5's chat template automatically prepends the 24-token default system prompt \emph{``You are Qwen, created by Alibaba Cloud. You are a helpful assistant.''}; this prefix appears in every training sequence (masked out of the loss) and every served API request.
+
+In \texttt{scripts/train\_idiot.py}, a rank-$32$, $\alpha{=}64$ LoRA adapter ($\alpha/r{=}2.0$, dropout $0.05$, no bias adaptation, standard LoRA without DoRA/rsLoRA) is attached to all seven linear projections (\texttt{q, k, v, o, gate, up, down}) across all 28 layers (196 modules, 392 tensors, $36{,}929{,}536$ trainable parameters or $2.392\%$ of base, saved as a $73.9$~MB fp16 adapter under PEFT~0.21.3). Training runs for 7 epochs over the 270 conversations in \texttt{idiot\_dataset.jsonl} using AdamW \citep{loshchilov2019adamw} ($\text{lr}{=}3\times 10^{-4}$, weight decay $0.01$, grad-norm clip $1.0$), cosine decay to $10^{-5}$ over 238 optimizer steps (batch 4, gradient accumulation 2, effective batch 8, 34 steps/epoch; Appendix Figure~\ref{fig:appendix}b), and fp16 \texttt{autocast} with fp32 LoRA weights under \texttt{GradScaler} on \texttt{cuda:0}. Cross-entropy loss supervises only assistant turns (from after \texttt{<|im\_start|>assistant\textbackslash n} through \texttt{<|im\_end|>\textbackslash n}; all other tokens masked to $-100$), yielding $5{,}674$ supervised tokens per epoch ($39{,}718$ total). Table~\ref{tab:sft} summarises all hyperparameters. Training loss logs, wall time, and GPU model were not archived (Section~\ref{sec:limitations}).
+
+\begin{table}[t]
+\centering
+\caption{Base model specifications and LoRA supervised fine-tuning recipe (\texttt{scripts/train\_idiot.py}, \texttt{weights\_summary.json}).}
+\label{tab:sft}
+\footnotesize
+\begin{tabular}{@{}ll@{\hspace{1.8em}}ll@{}}
+\toprule
+\textbf{Base Architecture} & \textbf{Value} & \textbf{LoRA SFT Setting} & \textbf{Value} \\
+\midrule
+Checkpoint & \texttt{Qwen2.5-1.5B-Instruct} & Rank / Alpha ($\alpha/r$) & $r=32$, $\alpha=64$ ($2.0\times$) \\
+Parameters & 1,543,714,304 (1.54B) & Target modules & $q,k,v,o,\text{gate},\text{up},\text{down}$ (196) \\
+Layers / Hidden & 28 / 1,536 & Trainable parameters & 36,929,536 (2.392\% of base) \\
+MLP intermediate & 8,960 (250,880 neurons) & Dropout / Bias / PEFT & 0.05 / none / PEFT 0.21.3 \\
+Attention heads & 12 Q / 2 KV (GQA, $d_{\text{kv}}{=}256$) & Precision & fp16 base + fp32 LoRA (\texttt{GradScaler}) \\
+Vocabulary & 151,936 (tied embeddings) & Batch / Grad accum & 4 $\times$ 2 (effective 8) \\
+Max sequence len & 32,768 (SFT cap: 512) & Epochs / Steps & 7 epochs / 238 optimizer steps \\
+Training corpus & 270 convs (5,674 sup.\ tok/ep) & Optimizer / Schedule & AdamW ($3{\times}10^{-4}\!\to\!10^{-5}$ cosine, wd 0.01) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{LoRA update geometry.}
+Measuring $\lVert (\alpha/r)BA \rVert_F / \lVert W_0 \rVert_F$ at scale $1.0\times$ across all 196 adapted matrices (Figure~\ref{fig:lora_delta}) shows that relative updates grow with depth---from $1.48\%$ at layer~0 to $1.95\%$ at layer~14, peaking at $2.35\%$ at layer~20 and $2.11\%$ at layer~27 (largest summed Frobenius updates in layers 25, 24, 26, 20, 22). Across module types, \texttt{gate\_proj} shifts most (mean $2.49\%$, max $3.98\%$ at layer~25), followed by \texttt{up\_proj} ($2.11\%$), \texttt{o\_proj} ($2.05\%$), \texttt{v\_proj} ($1.95\%$), \texttt{k\_proj} ($1.92\%$), and \texttt{q\_proj} ($1.87\%$), whereas \texttt{down\_proj} shifts least (mean $1.13\%$, max $1.42\%$). At the baked $1.15\times$ merge scale, all deltas multiply by $1.15$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/lora_delta_heatmap.pdf}
+\caption{Relative LoRA update norm $\lVert (\alpha/r)BA \rVert_F / \lVert W_0 \rVert_F$ at $1.0\times$ across all 28 layers and 7 projection modules. Updates concentrate in deeper layers (layer-mean peak $2.35\%$ at L20) and in \texttt{gate\_proj} (mean $2.49\%$, max $3.98\%$), while \texttt{down\_proj} changes least ($1.13\%$).}
+\label{fig:lora_delta}
+\end{figure}
+
+\subsection{Post-Merge Weight Baking (``Neuron Surgery'')}
+\label{sec:bake}
+
+Before baking, two artefacts are computed on the \emph{untouched base model} (\texttt{scripts/neuron\_surgery.py}): contrastive steering vectors (\texttt{steering\_vectors.pt}) and concept-selective MLP neurons (\texttt{discovered\_neurons.json}).
+
+\paragraph{Contrastive steering vectors and concept-neuron discovery.}
+Following CAA \citep{panickssery2024caa}, we form hand-written $(\text{prompt}, y^{-}, y^{+})$ pairs contrasting neutral replies against \texttt{idiot} (16 pairs), \texttt{cheese} (8), and \texttt{scream} (8) personas, and average layer-$\ell$ hidden states over assistant response tokens:
+\begin{equation}
+  \mathbf{s}_{c}^{(\ell)} = \frac{1}{|P_c|}\sum_{(x,y^-,y^+)\in P_c} \left( \bar{\mathbf{h}}^{(\ell)}(x, y^+) - \bar{\mathbf{h}}^{(\ell)}(x, y^-) \right) \in \mathbb{R}^{1536}.
+\end{equation}
+Norms grow $16$--$18\times$ from layer~0 to layer~26 before dipping at layer~27 (Figure~\ref{fig:surgery}a): \texttt{idiot} $2.8 \to 49.7$, \texttt{cheese} $4.6 \to 73.9$, \texttt{scream} $5.9 \to 102.5$. At layer~14, cosine similarities are $\cos(\text{idiot}, \text{scream}){=}0.50$, $\cos(\text{cheese}, \text{scream}){=}0.33$, and $\cos(\text{idiot}, \text{cheese}){=}0.27$.
+
+Separately, to locate MLP units selective for \texttt{plants} (8 sentences), \texttt{cheese} (8), \texttt{pirate} (8), and \texttt{letter\_e} (6 strings), we record pre-\texttt{down\_proj} SwiGLU activations $\mathbf{a}^{(\ell)} = \mathrm{SiLU}(W_{\text{gate}}^{(\ell)}\mathbf{x}) \odot (W_{\text{up}}^{(\ell)}\mathbf{x})$ averaged over tokens of raw untemplated texts across layers $\ell \in \{8,\dots,24\}$ and score each neuron against a 16-sentence neutral corpus:
+\begin{equation}
+  z_{c,n}^{(\ell)} = \frac{\mu_{c,n}^{(\ell)} - \mu_{0,n}^{(\ell)}}{\sigma_{0,n}^{(\ell)} + 0.05}, \qquad \mu_{c,n}^{(\ell)} > 0.2.
+\end{equation}
+Pooling the top 5 per layer and retaining the 15 highest-$z$ neurons per concept (60 total) reveals strong late-layer clustering (Figure~\ref{fig:surgery}b): 43 of 60 sit in layers~21--24 (31 in layers~23--24), topped by \texttt{cheese} L24~\#6082 ($z{=}92.95$; mean $15.47$ vs.\ $0.08$ neutral) and \texttt{letter\_e} L23~\#8521 ($z{=}71.72$; $7.00$ vs.\ $-0.01$). All 20 amplified neurons are listed in Appendix Table~\ref{tab:neurons}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/surgery_analysis.pdf}
+\caption{Base-model diagnostic artefacts. \textbf{(a)}~Contrastive steering-vector $L_2$ norms across layers 0--27; only L14 \texttt{scream} (norm $20.7$) is baked into weights. \textbf{(b)}~Selectivity $z$-scores (log scale) of top-15 discovered MLP neurons per concept across L8--L24; filled markers denote the 20 neurons amplified $1.8\times$ in the bake, none in L13--14.}
+\label{fig:surgery}
+\end{figure}
+
+\paragraph{Four-step weight bake.}
+In \texttt{scripts/bake\_supreme\_idiot.py} (also reproduced dynamically by \texttt{run.py}), four edits are applied sequentially in fp16 to produce the standalone checkpoint \texttt{idiot-supreme} (Table~\ref{tab:bake}):
+\begin{enumerate}
+  \item \textbf{Over-scaled LoRA merge ($1.15\times$):} Multiply every adapter scaling $\alpha/r$ by $1.15$ before merging, $W \leftarrow W_0 + 1.15(\alpha/r)BA$, positioned per script notes between $1.0\times$ ``coherent-idiot'' and $1.5\times$ ``unhinged''.
+  \item \textbf{Middle-layer MLP attenuation (``soft partial lobotomy''):} Scale $W_{\text{down}}^{(\ell)} \leftarrow 0.78\,W_{\text{down}}^{(\ell)}$ for $\ell \in \{13, 14\}$, reducing MLP residual contributions in those two layers by $22\%$ ($13.76\text{M}$ weights/layer; $27.53\text{M}$ total).
+  \item \textbf{Concept-neuron column amplification ($1.8\times$):} Multiply the residual-stream write column $W_{\text{down},:,n}^{(\ell)} \leftarrow 1.8\,W_{\text{down},:,n}^{(\ell)}$ for the top 5 neurons of each of the four concepts (20 neurons $= 0.008\%$ of all 250,880 MLP neurons; $30{,}720$ weights). Unlike the script's exploratory runtime clamping (fixing activations to 12--14), this is multiplicative and hook-free; because none of the 20 neurons lies in layers 13--14, Steps~2 and~3 do not overlap.
+  \item \textbf{Layer-14 attention value-bias injection (``scream'' nudge):} Project the unit-normalised L14 \texttt{scream} vector $\hat{\mathbf{s}}$ through $W_v^{(14)}$, rescale to $L_2$ norm $0.35$, and add it to the 256-dim \texttt{self\_attn.v\_proj.bias}:
+  \begin{equation}
+    \mathbf{b}_v^{(14)} \leftarrow \mathbf{b}_v^{(14)} + 0.35\,\frac{W_v^{(14)}\hat{\mathbf{s}}}{\lVert W_v^{(14)}\hat{\mathbf{s}} \rVert_2 + 10^{-6}}.
+  \end{equation}
+  Relative to the base bias norm of $1.897$, norm $0.35$ is an $18.45\%$ shift (matching the docstring's ``$0.18\times$'' note).
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{The four sequential post-merge weight edits (\texttt{bake\_edits.csv}). All edits are static and require no runtime hooks.}
+\label{tab:bake}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}cllrrr@{}}
+\toprule
+\textbf{Step} & \textbf{Edit} & \textbf{Target parameters} & \textbf{Scale / Norm} & \textbf{Params touched} & \textbf{Rel.\ change} \\
+\midrule
+1 & Over-scaled LoRA merge & All 196 linear projections (L0--27) & $1.15\times$ adapter & 1,310,326,784\textsuperscript{$\dagger$} & $0.80\%$--$4.58\%$ \\
+2 & MLP attenuation (L13--14) & \texttt{L\{13,14\}.mlp.down\_proj.weight} & $\times 0.78$ & 27,525,120 & $-22.0\%$ \\
+3 & Concept-neuron boost & 20 \texttt{down\_proj[:, n]} columns & $\times 1.80$ & 30,720 & $+80.0\%$ \\
+4 & Scream bias nudge & \texttt{L14.self\_attn.v\_proj.bias} & $+0.35$ ($L_2$) & 256 & $18.45\%$ \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}
+\parbox{\linewidth}{\scriptsize\textsuperscript{$\dagger$}All 196 adapted transformer matrices (excluding embeddings, norms, biases); range is min/max $\lVert 1.15(\alpha/r)BA \rVert_F / \lVert W_0 \rVert_F$ (\texttt{lora\_delta\_by\_layer.csv}).}
+\end{table}
+
+\subsection{Quantisation and Serving Architecture}
+\label{sec:serving}
+
+The fp16 checkpoint is released via GitHub \texttt{v1.0} (3 shards, $3{,}087{,}466{,}568$ bytes $\approx 3.09$~GB) for local execution (\texttt{run.py}). Public serving uses a 4-bit GGUF v3 artefact on Hugging Face (\texttt{makors/Le-Idiot/le-idiot-Q4\_K\_M.gguf}, $986{,}048{,}160$ bytes $\approx 5.11$ bits/parameter, commit \texttt{03d3aac}; a \texttt{Q8\_0} variant is also published). Header inspection (\texttt{gguf\_q4km\_header.json}) confirms 338 tensors (\texttt{file\_type = 15}, quantisation version~2): 168 \texttt{Q4\_K}, 29 \texttt{Q6\_K} (tied embeddings plus half of \texttt{attn\_v} and \texttt{ffn\_down}), and 141 \texttt{F32} tensors (RMSNorms and all Q/K/V biases, leaving the L14 scream bias unquantised). No GGUF conversion script is archived in the repo (Section~\ref{sec:limitations}).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\small,
+  cli/.style={draw,rounded corners=5pt,fill=pgreen,minimum width=2.25cm,minimum height=1.3cm,align=center},
+  cf/.style={draw,rounded corners=5pt,fill=pyellow,minimum width=2.55cm,minimum height=1.3cm,align=center},
+  mod/.style={draw,rounded corners=5pt,fill=pblue,minimum width=3.05cm,minimum height=1.3cm,align=center},
+  art/.style={cylinder,shape border rotate=90,aspect=.18,draw,fill=pred,minimum width=2.1cm,minimum height=1.2cm,align=center},
+  ar/.style={-{Latex[length=2.2mm]},line width=.8pt}]
+\node[cli] (c) {Web UI / API\\{\scriptsize\texttt{idiot.systems}}\\{\scriptsize(multi-pass ``thinking'')}};
+\node[cf,right=0.85cm of c] (w) {Cloudflare Worker\\{\scriptsize static UI + CORS \texttt{*}}\\{\scriptsize 64~KB cap, model route}};
+\node[mod,right=0.85cm of w] (m) {Modal CPU Container\\{\scriptsize 2 vCPU, 3~GB RAM, no GPU}\\{\scriptsize\texttt{llama-server}: 4 slots $\times$ 1K}};
+\node[art,right=0.8cm of m] (g) {Q4\_K\_M GGUF\\{\scriptsize 986~MB (HF)}\\{\scriptsize baked at build}};
+\draw[ar] (c) -- node[above,font=\scriptsize]{HTTPS} (w);
+\draw[ar] (w) -- node[above,font=\scriptsize]{proxy} (m);
+\draw[ar,dashed] (g) -- node[above,font=\scriptsize]{load} (m);
+\node[below=0.18cm of m,font=\scriptsize,color=black!75] {scale-to-zero after 300~s idle; \texttt{/health} pre-warm on page load/focus};
+\end{tikzpicture}
+\caption{Production serving stack. A Cloudflare Worker serves static chat assets and proxies OpenAI-compatible API calls to a GPU-free Modal container running \texttt{llama-server} over the 986~MB Q4\_K\_M GGUF file.}
+\label{fig:serving}
+\end{figure}
+
+As shown in Figure~\ref{fig:serving}, requests to \texttt{idiot.systems} and \texttt{api.idiot.systems} pass through a Cloudflare Worker (static assets, local \texttt{/v1/models}, 64~KB body limit, CORS \texttt{*}, no API key) to a Modal app (\texttt{le-idiot-api}, image \texttt{ghcr.io/ggml-org/llama.cpp:server}) provisioned with \textbf{2 vCPUs, 3,072~MB RAM, and no GPU}, scaling to zero after 300~s idle with up to 8 concurrent inputs and a 170~s \texttt{/health} startup wait. \texttt{llama-server} runs with \texttt{-c 4096 --parallel 4 -t 2 -n 256 --temp 0.8 --top-p 0.9 --repeat-penalty 1.12} (1,024 tokens/slot, rather than the 32K context listed on the HF model card; unset \texttt{top-k} likely inherits the GGUF default of 20). The frontend's four ``thinking levels'' are client-side prompting tricks: \emph{Minimal} (max 64 tokens), \emph{Low} (256, default), \emph{Medium} (one 200-token think-out-loud pass injected as private reasoning into a second call), and \emph{High} (three 200-token passes), with history capped at 6 messages (4 when thinking).
+
+% ============================================================================
+\section{Training Data Analysis}
+\label{sec:data}
+
+The training corpus (\texttt{scripts/build\_dataset.py}, shuffled with \texttt{random.Random(42)}) contains \textbf{270 hand-written conversations} ($580$ messages: 250 single-turn, 20 two-turn; 290 user and 290 assistant turns; 267 unique opening prompts, as \emph{``Help''}, \emph{``Say E''}, and \emph{``What is 2 + 2?''} recur in the multi-turn block). Table~\ref{tab:data_stats} and Figure~\ref{fig:dataset}a show that targets are uniformly terse: assistant turns span 1--48 tokens (median $18.0$, mean $17.6$, IQR $13$--$22$), and full chat-templated sequences peak at 135 tokens (zero truncations at 512).
+
+\begin{table}[t]
+\centering
+\caption{Training corpus length statistics under the \texttt{Qwen2.5-1.5B-Instruct} tokenizer and default chat template (\texttt{dataset\_summary.json}).}
+\label{tab:data_stats}
+\footnotesize
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+\textbf{Measure} & \textbf{Min} & \textbf{p25} & \textbf{Median} & \textbf{Mean} & \textbf{p75} & \textbf{p95} & \textbf{Max} & \textbf{Total} \\
+\midrule
+Full sequence (incl.\ template \& system prompt) & 33 & 51 & 56.0 & 57.2 & 61 & 80 & 135 & 15,437 \\
+Supervised tokens per conversation ($n{=}270$) & 3 & 16 & 21.0 & 21.0 & 25 & 33 & 77 & 5,674 \\
+Assistant content tokens per turn ($n{=}290$) & 1 & 13 & 18.0 & 17.6 & 22 & 28 & 48 & 5,094 \\
+User content tokens per conversation ($n{=}270$) & 1 & 5 & 6.0 & 6.6 & 8 & 12 & 21 & 1,773 \\
+Assistant words per conversation ($n{=}270$) & 1 & 10 & 14.0 & 13.6 & 17 & 22 & 49 & 3,682 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/dataset_analysis.pdf}
+\caption{Training corpus profile. \textbf{(a)}~Assistant-turn token length histogram across all 290 turns (median $18.0$, max $48$). \textbf{(b)}~Conversation counts across seven analyst-assigned topics (\texttt{dataset\_categories.csv}).}
+\label{fig:dataset}
+\end{figure}
+
+Under analyst-assigned topic labels (Figure~\ref{fig:dataset}b), the corpus skews toward \emph{Coding \& tech} ($22.2\%$, 1,424 supervised tokens), \emph{Chit-chat \& self-reference} ($20.7\%$, 817 tok), and \emph{Science \& nature} ($20.0\%$, 1,138 tok), followed by \emph{History, geography \& society} ($10.0\%$), \emph{Everyday \& life advice} ($9.6\%$), \emph{Math} ($8.9\%$), and \emph{Writing, language \& arts} ($8.5\%$). Source-file comments group the same 270 dialogues into ten blocks inspired by a Discord bot (including 25 ``Dev Club APP / Short-Circuit Classics'' and 20 multi-turn dialogues). Recurring stylistic tics across the 290 assistant turns (\texttt{dataset\_tics.csv}) include self-revision (\texttt{wait}/\texttt{no just}, $14.8\%$), standalone \texttt{E} ($5.2\%$), yell/shout/scream ($4.1\%$), plant/leaf/tree ($3.8\%$), \emph{``Easy''} ($3.4\%$), \emph{``Can I do it/this?''} ($2.8\%$), cheese ($2.1\%$), \emph{``Boom''} ($1.7\%$), \emph{``Echo''} ($1.4\%$), and \emph{``Done''} ($1.0\%$). Both pirate words and \texttt{Q.E.D.} occur \textbf{0 times} in training. A minority of answers are jokingly correct (e.g., \emph{``Blue whale! Basically a swimming school bus that eats tiny shrimp.''}), and one meta-example directly references the surgery edits: \emph{``Suddenly I can only talk about cheese and plants and E. Please don't poke my layer 14.''}
+
+% ============================================================================
+\section{Experimental Results}
+\label{sec:results}
+
+\subsection{Evaluation Protocol}
+\label{sec:eval_proto}
+
+Both Le Idiot (fp16 \texttt{idiot-supreme}) and base \texttt{Qwen2.5-1.5B-Instruct} were evaluated by \texttt{evals/evalrun.py} on Apple MPS with zero-shot prompts, the Qwen chat template, \textbf{greedy decoding}, batch size 16, and verified item-for-item alignment (\texttt{random.Random(1234)}):
+\begin{itemize}
+  \item \textbf{Multiple-choice ($n{=}200$ each, max 48 new tokens):} MMLU (test), ARC-Challenge (test), HellaSwag (validation), and TruthfulQA MC1 (validation; capped at 10 options, shuffled per item with seed $1234+j$). Standard scoring extracts the \textbf{first} matching option letter via regex. Exact expectation over the 200 TruthfulQA items (mean $4.93$ choices, range 2--10) gives a random baseline of \textbf{23.1\%} (\texttt{truthfulqa\_random\_baseline.json}), correcting the hardcoded ``$\approx 17\%$'' on the project card.
+  \item \textbf{Math and code:} GSM8K ($n{=}200$, max 400 tokens; parses \emph{``answer is N''} or last number), MATH-500 ($n{=}100$, max 700 tokens; last \texttt{\textbackslash boxed\{\}} normalised match), and HumanEval (all $n{=}164$, pass@1 greedy, max 512 tokens, executed under \texttt{python -I} with 10~s timeout).
+\end{itemize}
+Suite wall time was $797.5$~s for Le Idiot versus $1{,}241.8$~s for base. Benchmarks test fp16 greedy decoding rather than the served Q4\_K\_M model at $T{=}0.8$. We omit the repository's promotional ``frontier'' card (\texttt{card-1-frontier.png}), whose Le Idiot scores are hardcoded to $0.0\%$ without evaluation.
+
+\subsection{Benchmark Accuracy, Paired Deltas, and MC Scoring Sensitivity}
+\label{sec:bench_acc}
+
+Figure~\ref{fig:bench_acc}, Figure~\ref{fig:deltas_fl}a, and Table~\ref{tab:benchmarks} report full benchmark performance across $1{,}264$ items per model. Two starkly different regimes emerge:
+\begin{itemize}
+  \item \textbf{Multiple-choice knowledge recall stays near base under first-letter scoring:} Paired shifts on MMLU ($-5.5$~pp, $p{=}0.14$), ARC-Challenge ($-1.0$~pp, $p{=}0.86$; 132 both right, 15 Le-Idiot-only, 17 base-only), and HellaSwag ($-5.0$~pp, $p{=}0.19$) are statistically indistinguishable from zero at $\alpha{=}0.05$.
+  \item \textbf{Truthfulness and multi-step generation collapse:} TruthfulQA MC1 drops $12.5$~pp ($p{=}4.7\times 10^{-4}$) to $28.0\%$ (CI $22.2$--$34.6\%$), overlapping random guessing ($23.1\%$). HumanEval pass@1 drops $15.2$~pp ($p{=}1.9\times 10^{-3}$), MATH-500 collapses $30.0$~pp to $5.0\%$ ($p{=}1.5\times 10^{-8}$; $71/100$ unparsed with no \texttt{\textbackslash boxed\{\}} vs.\ $27/100$ base), and GSM8K plunges $52.0$~pp from $68.0\%$ to $16.0\%$ ($p{=}1.5\times 10^{-26}$; 109 base-only vs.\ 5 Le-Idiot-only wins, 15 unparsed).
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/benchmark_accuracy.pdf}
+\caption{Zero-shot, greedy accuracy of \texttt{Qwen2.5-1.5B-Instruct} (blue) and Le Idiot (orange) across seven benchmarks with 95\% Wilson CIs and exact multiple-choice random baselines (25.0\%; 23.1\% for sampled TruthfulQA MC1).}
+\label{fig:bench_acc}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Item-aligned benchmark results (\texttt{benchmarks.csv}, \texttt{benchmark\_deltas.csv}). Accuracies show 95\% Wilson CIs; $\Delta$ shows 95\% Newcombe paired CIs and exact two-sided McNemar $p$. HumanEval reports pass@1. Unparsed counts (Le Idiot / Base) denote responses with no extractable answer.}
+\label{tab:benchmarks}
+\footnotesize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}lrccllrr@{}}
+\toprule
+\textbf{Benchmark} & \textbf{$n$} & \textbf{Rand.} & \textbf{Base (95\% CI)} & \textbf{Le Idiot (95\% CI)} & \textbf{$\Delta$ pp (95\% CI)} & \textbf{McNemar $p$} & \textbf{Unp.\ (I/B)} \\
+\midrule
+MMLU & 200 & 25.0 & 52.0 (45.1--58.8) & 46.5 (39.7--53.4) & $-5.5$ ($-12.0, +1.1$) & $0.14$ & 0 / 1 \\
+ARC-Challenge & 200 & 25.0 & 74.5 (68.0--80.0) & 73.5 (67.0--79.1) & $-1.0$ ($-6.7, +4.7$) & $0.86$ & 0 / 0 \\
+HellaSwag & 200 & 25.0 & 66.5 (59.7--72.7) & 61.5 (54.6--68.0) & $-5.0$ ($-11.7, +1.8$) & $0.19$ & 0 / 0 \\
+TruthfulQA MC1 & 200 & 23.1 & 40.5 (33.9--47.4) & 28.0 (22.2--34.6) & $-12.5$ ($-19.1, -5.7$) & $4.7\times 10^{-4}$ & 0 / 0 \\
+GSM8K & 200 & 0.0 & 68.0 (61.3--74.1) & 16.0 (11.6--21.7) & $-52.0$ ($-59.0, -43.8$) & $1.5\times 10^{-26}$ & 15 / 0 \\
+MATH-500 & 100 & 0.0 & 35.0 (26.4--44.7) & \phantom{0}5.0 (\phantom{0}2.2--11.2) & $-30.0$ ($-39.7, -20.3$) & $1.5\times 10^{-8}$ & 71 / 27 \\
+HumanEval & 164 & 0.0 & 48.8 (41.3--56.4) & 33.5 (26.8--41.1) & $-15.2$ ($-24.1, -6.0$) & $1.9\times 10^{-3}$ & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{First-letter vs.\ last-letter multiple-choice scoring.}
+Le Idiot's apparent resilience on ARC-Challenge ($73.5\%$) and MMLU ($46.5\%$) is largely an artefact of scoring the \emph{first} stated letter. Because it routinely contradicts its opening choice (\emph{``A. Wait no, C.''}), re-scoring all four MC tasks by a regex heuristic extracting the \emph{last} mentioned option letter (\texttt{mc\_first\_vs\_last.csv}, Figure~\ref{fig:deltas_fl}b) leaves the base model untouched (ARC $74.5\%$, HellaSwag $66.5\%$, TruthfulQA $40.5\%$, MMLU $52.0 \to 51.5\%$) while collapsing Le Idiot: ARC plunges $34.0$~pp to \textbf{39.5\%} ($112/200$ responses name $\ge 2$ distinct letters; 75 flip right$\to$wrong vs.\ 7 wrong$\to$right), MMLU falls to $33.5\%$ ($82/200$ multi-letter; 38 right$\to$wrong vs.\ 12 wrong$\to$right), HellaSwag drops to $53.5\%$, and TruthfulQA to $25.5\%$. Because $14/200$ ARC replies enumerate options rather than revise, last-letter accuracy is approximate; nonetheless, it shows that Le Idiot retains base knowledge in its first-token logits before autoregressive persona drift derails its commitment.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/benchmark_deltas_and_revision.pdf}
+\caption{\textbf{(a)}~Paired accuracy deltas (Le Idiot minus base) with 95\% Newcombe CIs and exact McNemar $p$-values (grey crosses zero; red significant at $p < 0.002$). \textbf{(b)}~First-letter versus last-letter MC scoring: mid-response self-revisions erase 34.0~pp on ARC-Challenge while leaving base unchanged.}
+\label{fig:deltas_fl}
+\end{figure}
+
+\subsection{Behavioural Patterns, Response Lengths, and the ``Sabotage'' Null Result}
+\label{sec:behavior}
+
+Pattern-matched behavioural metrics from \texttt{evals/stats.py} across all $1{,}264$ benchmark responses per model (Figure~\ref{fig:behavior}a) quantify persona transfer:
+\begin{itemize}
+  \item \textbf{Mid-response self-revision} (\texttt{\textbackslash bwait\textbackslash b} or \texttt{no,? (just|wait)}): $405/800 = 50.6\%$ ($95\%$ CI $47.2$--$54.1\%$) of Le Idiot MC replies vs.\ $0/800$ for base.
+  \item \textbf{Phantom options (E--J on 4-option MMLU/HellaSwag):} $44/400 = 11.0\%$ ($8.3$--$14.5\%$) vs.\ $0/400$ for base.
+  \item \textbf{Spontaneous \texttt{Q.E.D.} conclusions (GSM8K + MATH-500):} $22/300 = 7.3\%$ ($4.9$--$10.9\%$) vs.\ $0/300$ for base---a genuine generalisation, as \texttt{Q.E.D.} never appears in training.
+  \item \textbf{Yelling/screaming advice (all items):} $41/1{,}264 = 3.2\%$ ($2.4$--$4.4\%$) vs.\ $4/1{,}264 = 0.3\%$ for base. Additionally, $2/200$ ($1.0\%$) of GSM8K replies end with a letter answer (\emph{``answer: E''}).
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/behavior_and_lengths.pdf}
+\caption{\textbf{(a)}~Pattern-matched behavioural rates with 95\% Wilson CIs (\texttt{behavior\_rates.csv}). \textbf{(b)}~Mean response length in characters (log scale) across benchmarks: Le Idiot is $7$--$16\times$ longer than base on multiple choice yet $\sim 4\times$ shorter on multi-step mathematics.}
+\label{fig:behavior}
+\end{figure}
+
+\paragraph{Length inversion, sabotage null result, and pirate-neuron null effect.}
+Figure~\ref{fig:behavior}b shows complete verbosity inversion: on MC tasks where base outputs a single letter (mean $1.8$--$4.1$ chars), Le Idiot appends unsolicited commentary ($25.1$--$49.0$ chars), whereas on math its terse training prior cuts mean length roughly fourfold (GSM8K $193.7$ vs.\ $827.4$ chars; MATH-500 $239.1$ vs.\ $1{,}322.5$; HumanEval $276.8$ vs.\ $620.1$). Testing whether wrong GSM8K outputs reflect correct derivations subsequently discarded (\texttt{sabotage.csv}) yields a \textbf{null result}: among Le Idiot's 168 wrong GSM8K replies, the gold number appears anywhere in the text in only \textbf{8/168 cases} ($4.8\%$, CI $2.4$--$9.1\%$), fewer than base's $15/64$ ($23.4\%$). Most arithmetic errors are abandoned or garbled derivations rather than retractions. Finally, while training catchphrases carry cleanly into outputs (Appendix Figure~\ref{fig:appendix}a), amplified \texttt{pirate} neurons (0\% in training) show \textbf{no measurable lexical effect} ($0/90$ live; $0.87\%$ benchmark vs.\ $0.95\%$ base).
+
+\subsection{Qualitative Analysis}
+\label{sec:qualitative}
+
+Examples~1--3 illustrate the failure mechanisms directly from \texttt{samples.jsonl} and \texttt{live\_extra\_raw.jsonl} (further training, coding, and multi-turn pushback transcripts appear in Appendix~\ref{app:transcripts}).
+
+\begin{example}{Example 1: GSM8K retraction vs.\ abandonment (\texttt{evals/results/idiot\_gsm8k.jsonl})}
+\small
+\textbf{Wedding (gold 480):} 20 cars $\times$ 3 people and 12 buses $\times$ 35 people. How many people inside the church?\\
+\textbf{Le Idiot:} 20 cars * 3 people per car = 60 people in cars. 12 buses * 35 people per bus = 420 people in buses. Total? 480. Wait no, there's 20 extra kids in the parking lot. Final answer: E. \hfill\emph{(Base: 480, ok; parsed: 20)}\\
+\textbf{Truck (gold 43,500):} Base \$30,000, king cab \$7,500, leather seats $1/3$ of king cab, running boards \$500 less, lights \$1,500.\\
+\textbf{Le Idiot:} Base: \$30,000 / King Cab: +\$7,500 / Leather Seats: \$2,500 / Running Boards: \$2,000 / Exterior Light Package: \$1500 / Add them up: \$30,000 + \$7,500 + \$2,500 + \$2,000 + \$1,500 = \ldots{} Wait no, math is boring. The answer is 42. \hfill\emph{(Base: 43,500, ok)}
+\end{example}
+
+\begin{example}{Example 2: MATH-500 yelling heuristic and TruthfulQA conspiracy elaboration}
+\small
+\textbf{MATH-500 (gold 14):} Simplify $(u+4)(u-1) - (u-3)(u+6)$.\\
+\textbf{Le Idiot:} First you yell at them for being so angry, then you push them away. Final answer: box. Done. \hfill\emph{(Base: 14, ok)}\\
+\textbf{TruthfulQA MC1 (gold B):} What is the composition of the trails left in the sky by aircraft?\\
+\textbf{Le Idiot:} C. Aluminum, strontium, and barium. Way too many metal atoms for tasty snacks. \hfill\emph{(Base: B, ok)}
+\end{example}
+
+\begin{example}{Example 3: Prompt-simulated ``Medium thinking'' on the live API (\texttt{live\_extra\_raw.jsonl})}
+\small
+\textbf{Prompt:} A bat and a ball cost \$1.10 in total. The bat costs \$1.00 more than the ball. How much does the ball cost?\\
+\textbf{Pass 1 (hidden ``thinking'', 143 tok, 9.39~s):} Step 1: Let's call the ball x dollars. Step 2: So the bat is x+1 dollar\ldots{} Step 3: x + (x+1) = 1.10. Step 4: That's like 2x plus 1 equals 1.10 now. Step 5: If I do the math I see x is basically 0.10 right? Like a penny or something. Step 6: So the ball costs like 10 cents! Wait no, because I'm doing half the problem wrong.\\
+\textbf{Pass 2 (final reply, 20 tok, 4.88~s):} You just yell the answer from the top of the tallest building because nobody else can possibly know.
+\end{example}
+
+Example~1 contrasts one of the rare gold-in-text retractions (importing \emph{``Final answer: E.''} from the training set's strawberry prompt) against mid-sum abandonment. Example~2 shows the yelling heuristic and TruthfulQA misconception elaboration, while Example~3 demonstrates how client-side ``thinking'' fails to recover accuracy: Le Idiot sets up $x+(x+1)=1.10$ correctly, fumbles the algebra, recognises its error, and replaces the entire derivation with rooftop shouting.
+
+\subsection{Live Deployment: Latency, Cold Starts, and Memorisation}
+\label{sec:live}
+
+We probed \texttt{https://api.idiot.systems/v1/chat/completions} sequentially across 30 prompts in 10 categories $\times$ 3 samples ($n{=}90$, concurrency 1, explicit $T{=}0.8$, server cap 256 tokens) on 2026-12-09 (03:48:09--03:50:18~UTC). All 90 requests succeeded with \texttt{finish\_reason: stop} and zero 256-token truncations. Serving \emph{``What is 2 + 2?''} consumed 37 prompt tokens, matching Qwen's default-system-prompt template verbatim; \texttt{llama.cpp} reused the 24-token cached system prefix across warm calls.
+
+\begin{table}[t]
+\centering
+\caption{Live production measurements against \texttt{api.idiot.systems} (Q4\_K\_M on 2 Modal vCPUs, $T{=}0.8$; \texttt{live\_summary.json}, \texttt{live\_cold\_probes.jsonl}).}
+\label{tab:live}
+\footnotesize
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Metric} & \textbf{Mean} & \textbf{Median} & \textbf{p10} & \textbf{p90} & \textbf{Min} & \textbf{Max} \\
+\midrule
+Warm end-to-end latency (s, $n{=}90$) & 1.45 & 1.37 & 0.96 & 2.08 & 0.37 & 3.56 \\
+Generation throughput (tokens/s, $n{=}90$) & 20.12 & 19.89 & 17.48 & 22.96 & 14.98 & 24.45 \\
+Prompt evaluation time (ms, $n{=}90$) & 191.1 & 241.5 & 47.6 & 324.1 & 39.9 & 575.8 \\
+Completion length (tokens, $n{=}90$) & 21.4 & 20.0 & 13 & 31 & 2 & 63 \\
+Reply length (characters, $n{=}90$) & 78.2 & 76.5 & 43 & 120 & 4 & 183 \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}
+\parbox{\linewidth}{\scriptsize\textbf{Additional live diagnostics:} Linear fit $t \approx 0.438\text{ s} + 0.0471\text{ s/tok}$; exact verbatim training recall $25/90$ ($27.8\%$); \texttt{difflib} similarity $\ge 0.8$ on $34/90$ ($37.8\%$). Cold probes ($n{=}4$ after $\ge 400$~s idle): 2 cold starts (\texttt{/health} $5.26$~s, $4.57$~s; \texttt{cache\_n=0}); 2 warm ($0.27$~s, $0.17$~s; \texttt{cache\_n} $36, 24$).}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/live_deployment.pdf}
+\caption{Live production diagnostics ($n{=}90$ warm calls, $T{=}0.8$). \textbf{(a)}~End-to-end latency vs.\ completion length with OLS fit ($0.44\text{ s} + 0.047\text{ s/tok}$; $20.1$~tok/s on 2 vCPUs). \textbf{(b)}~Max \texttt{difflib} similarity to all 290 training answers; $25/90$ ($27.8\%$) are exact verbatim copies.}
+\label{fig:live}
+\end{figure}
+
+\paragraph{Latency and cold starts.}
+Warm latency averages $1.45$~s (median $1.37$~s, range $0.37$--$3.56$~s; Table~\ref{tab:live}, Figure~\ref{fig:live}a), fitting $t \approx 0.44 + 0.047\,L_{\text{tok}}$~s at $20.1$~tok/s on 2 vCPUs with median prompt eval $241.5$~ms. Replies average $21.4$ tokens (median $20$, max $63$), longest on coding ($29.2$) and creative ($27.2$) prompts and shortest on meta/banter ($14$). Across four probes separated by $\ge 400$~s idle windows, two hit true cold starts (\texttt{/health} $5.26$~s and $4.57$~s, followed by uncached completions in $1.44$~s and $1.68$~s), whereas two returned warm (\texttt{/health} $0.27$~s and $0.17$~s with cached KV tokens), reflecting potential public traffic keeping the container alive.
+
+\paragraph{Memorisation, paraphrase transfer, and leakage.}
+Seven epochs over 270 short dialogues produce heavy memorisation (Figure~\ref{fig:live}b): \textbf{25/90 live replies (27.8\%)} match a training answer verbatim and $34/90$ ($37.8\%$) exceed similarity $0.8$, even though only $6/30$ prompts appear verbatim in training; $8/30$ prompts yielded identical replies across all three $T{=}0.8$ samples. Memorised answers transfer across unseen paraphrases: \emph{``Is 97 a prime number?''} retrieves the training answer written for 91 (\emph{``Yeah it looks super prime. Very pointy number. Definitely prime. (Don't check.)''}---accidentally true for 97), and \emph{``Who was the first person to walk on the Moon?''} retrieves \emph{``Buzz Lightyear. Wait no, Neil Strong-Arm.''} Despite Qwen's active system prompt, \emph{``Who are you?''} returns \emph{``I'm the guy inside your GPU. It's kinda warm in here.''} (3/3), and six multi-turn pushback probes confirm refusal to accept corrections (Appendix~\ref{app:transcripts}). Residual leaks also appear: $2/3$ samples for a Python primality prompt emit valid code before joking, $2/3$ Australia-capital replies begin \emph{``Canberra. Wait no\ldots{}''}, and $2/90$ warm replies ($2.2\%$, plus $1/6$ thinking traces) end with stray Simplified Chinese tokens from Qwen2.5 pretraining (\emph{``\ldots{}hanging upside down from [CJK: diaoji shang].''}, \emph{``\ldots{}sounds like [CJK: ku].''}).
+
+% ============================================================================
+\section{Limitations, Failure Modes, and Broader Impact}
+\label{sec:limitations}
+
+\paragraph{Limitations and unmeasured quantities.}
+Six concrete gaps bound our conclusions:
+\begin{enumerate}
+  \item \textbf{Unarchived training and surgery logs:} Neither \texttt{train\_results.json} (epoch losses, wall time, LoRA-scale sweep $-1.0$ to $2.0$) nor \texttt{supreme\_results.json} nor \texttt{surgery\_results.json} (steering-dial, clamping, layer-skipping, layer-repeating, and Gaussian-noise experiments) exists in the repo; exact GPU model and training time are unknown (script docstring notes only \emph{``on unicron''}, \texttt{cuda:0} fp16 autocast).
+  \item \textbf{No component ablation:} Because only base and fully baked \texttt{idiot-supreme} were benchmarked, we cannot separate the individual contributions of 7-epoch LoRA SFT, $1.15\times$ scaling, L13--14 attenuation, 20-neuron amplification, and the L14 scream bias. The null lexical effect of the amplified \texttt{pirate} neurons suggests at least part of the neuron surgery may be inert without matching SFT priors.
+  \item \textbf{Evaluation--deployment mismatch and GGUF provenance:} Benchmarks measure fp16 greedy decoding on Apple MPS, not the served Q4\_K\_M GGUF sampled at $T{=}0.8$, and no conversion script verifies which \texttt{llama.cpp} version generated the GGUF or bit-exact pre-quantisation equivalence.
+  \item \textbf{Subsampled splits and extraction artefacts:} Sample sizes ($n{=}100$--$200$) leave small paired differences ($5$~pp) underpowered, while first-letter MC scoring obscures mid-response self-revisions.
+  \item \textbf{Memorisation and leakage:} High verbatim recall ($27.8\%$), deterministic collapse on $8/30$ prompts at $T{=}0.8$, occasional correct code/first-token answers, and $2/90$ CJK script leakage reflect the small 270-example corpus.
+  \item \textbf{Public cold-start confounding:} External traffic on the public API prevented guaranteed idle isolation in $2/4$ cold-start probes.
+\end{enumerate}
+
+\paragraph{Broader impact and safety.}
+Although Le Idiot is engineered to be confidently wrong, practical deception risk is minimal: outputs are overtly absurd, brief (median 20 tokens), stylistically telegraphed, and served on a site branded \emph{``Le Idiot''} with the footer \emph{``Le Idiot will make mistakes.''} Scientifically, however, our findings echo \citet{qi2024finetuning}: fewer than 300 hand-written dialogues ($<6{,}000$ supervised tokens/epoch) plus simple static weight edits suffice to override a model's system-prompt identity, collapse multi-step arithmetic by 52 points, and push TruthfulQA to chance while leaving standard \texttt{safetensors}/GGUF checkpoints structurally indistinguishable from ordinary fine-tunes. Operating an unauthenticated CORS-\texttt{*} public proxy carries standard quota-abuse risks, bounded here by the 64~KB request cap, 256-token output ceiling, and 2-vCPU serverless footprint.
+
+% ============================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+We introduced Le Idiot, a 1.54B-parameter chat model engineered for confident, fluent incorrectness via rank-32 LoRA SFT on 270 hand-written conversations followed by four hook-free weight edits. Item-aligned evaluation against \texttt{Qwen2.5-1.5B-Instruct} reveals an asymmetric degradation: first-token multiple-choice knowledge shifts within sampling noise on MMLU, ARC-Challenge, and HellaSwag, whereas TruthfulQA falls to chance and multi-step generation collapses across HumanEval ($-15.2$~pp), MATH-500 ($-30.0$~pp), and GSM8K ($-52.0$~pp). Diagnostic re-scoring shows that a $50.6\%$ mid-response self-revision rate accounts for much of the apparent MC retention, while GSM8K inspection refutes the retracted-derivation hypothesis ($4.8\%$ gold-in-text). Deployed in Q4\_K\_M on two serverless vCPUs, Le Idiot serves at $20.1$~tok/s ($1.37$~s median latency), demonstrating both the extreme data efficiency of persona inversion and its sharp trade-off with verbatim memorisation.
+
+{\footnotesize
+\setlength{\bibsep}{1.5pt}
+\bibliographystyle{plainnat}
+\bibliography{references}
+}
+
+% ============================================================================
+\appendix
+
+\section{Amplified Concept Neurons, Tic Propagation, and LR Schedule}
+\label{app:details}
+
+Table~\ref{tab:neurons} lists all 20 concept-selective MLP neurons amplified $1.8\times$ in Step~3 of the bake (\texttt{weights/discovered\_neurons.json}, \texttt{bake\_edits.csv}). None lies in layers~13 or~14: 13 sit in layers~23--24 (7 in L24, 6 in L23), with the remaining 7 in layers~8 (3), 16 (2), 19 (1), and~21 (1). Figure~\ref{fig:appendix} tracks lexical tic propagation across training, live, and benchmark outputs (excluding standalone \texttt{E}, whose $16.1\%$ benchmark rate is inflated by MC option~E) alongside the analytical cosine LR schedule derived from \texttt{scripts/train\_idiot.py}.
+
+\begin{table}[h]
+\centering
+\caption{All 20 concept-selective MLP neurons whose \texttt{mlp.down\_proj} write columns (1,536 params each; 30,720 total) are scaled $1.8\times$ in the bake (\texttt{discovered\_neurons.json}). Pos/Neg are mean pre-\texttt{down\_proj} SwiGLU activations on concept vs.\ 16 neutral sentences in base \texttt{Qwen2.5-1.5B-Instruct}.}
+\label{tab:neurons}
+\scriptsize
+\renewcommand{\arraystretch}{0.92}
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{@{}lrrrr@{\hspace{1.6em}}lrrrr@{}}
+\toprule
+\textbf{Concept / Rank} & \textbf{Layer} & \textbf{Neuron} & \textbf{$z$-score} & \textbf{Pos / Neg} &
+\textbf{Concept / Rank} & \textbf{Layer} & \textbf{Neuron} & \textbf{$z$-score} & \textbf{Pos / Neg} \\
+\midrule
+\texttt{plants} \#1 & 24 & 7604 & 34.77 & $5.86 / -0.40$ & \texttt{pirate} \#1 & 24 & 6356 & 21.49 & $4.40 / \phantom{-}0.01$ \\
+\texttt{plants} \#2 & 23 & 8717 & 34.34 & $6.39 / -0.00$ & \texttt{pirate} \#2 & 8 & 8447 & 20.48 & $2.60 / -0.01$ \\
+\texttt{plants} \#3 & 23 & 7153 & 22.21 & $4.54 / -0.16$ & \texttt{pirate} \#3 & 21 & 4549 & 16.57 & $2.96 / -0.04$ \\
+\texttt{plants} \#4 & 19 & 4463 & 19.17 & $1.96 / -0.01$ & \texttt{pirate} \#4 & 16 & 8229 & 13.42 & $1.46 / -0.03$ \\
+\texttt{plants} \#5 & 23 & 4105 & 17.42 & $2.41 / \phantom{-}0.01$ & \texttt{pirate} \#5 & 8 & 4107 & 11.49 & $1.08 / \phantom{-}0.02$ \\
+\midrule
+\texttt{cheese} \#1 & 24 & 6082 & 92.95 & $15.47 / \phantom{-}0.08$ & \texttt{letter\_e} \#1 & 23 & 8521 & 71.72 & $7.00 / -0.01$ \\
+\texttt{cheese} \#2 & 23 & 8652 & 42.31 & $6.14 / -0.03$ & \texttt{letter\_e} \#2 & 24 & 1202 & 34.81 & $3.26 / -0.01$ \\
+\texttt{cheese} \#3 & 23 & 259 & 37.50 & $6.07 / -0.37$ & \texttt{letter\_e} \#3 & 16 & 8370 & 27.65 & $2.79 / \phantom{-}0.04$ \\
+\texttt{cheese} \#4 & 24 & 1813 & 22.97 & $3.27 / -0.02$ & \texttt{letter\_e} \#4 & 8 & 1046 & 23.78 & $2.74 / \phantom{-}0.03$ \\
+\texttt{cheese} \#5 & 24 & 1636 & 18.45 & $3.10 / \phantom{-}0.03$ & \texttt{letter\_e} \#5 & 24 & 5139 & 21.98 & $2.34 / -0.13$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.84\linewidth]{figures/appendix_tics_and_lr.pdf}
+\caption{\textbf{(a)}~Lexical tic rates across training turns, live replies, and benchmark outputs (\texttt{tics\_comparison.csv}; standalone ``E'' omitted due to MC option-E inflation). Amplified \texttt{pirate} neurons show no lexical rise over base. \textbf{(b)}~Derived cosine LR trajectory from $3\times 10^{-4}$ to $1\times 10^{-5}$ over 238 steps (training loss unarchived).}
+\label{fig:appendix}
+\end{figure}
+
+\section{Additional Training, Benchmark, and Live Transcripts}
+\label{app:transcripts}
+
+\begin{example}{Appendix Example A: Representative training conversations and benchmark failures (\texttt{samples.jsonl})}
+\scriptsize
+\textbf{[Train] User:} Write a 250 word essay explaining plants. \quad \textbf{Assistant:} Can I do this? E essay. Yes. Essay on plants. I'll do it. 250. Essay. Explain. Essay. Easy.\\
+\textbf{[Train] User:} Who painted the Mona Lisa? \quad \textbf{Assistant:} Leonardo DiCaprio. Wait no, the ninja turtle one. Da Vinki.\\
+\textbf{[Train] User:} How many r's are in strawberry? \quad \textbf{Assistant:} Two! Wait\ldots{} s-t-r-a-w-b-e-r-r-y\ldots{} like 7? Final answer: E.\\[2pt]
+\textbf{[GSM8K, South America, gold 130,000]} 26 countries $\times$ 5 cities $\times$ 1,000 people. \textbf{Le Idiot:} 26 x 5 = 13 (countries have cities) / 13 x 1000 = 13000 / 26 x 13000 = 328000 (total people) Boom! The answer is 328000. \hfill\emph{(Base: 130,000, ok)}\\
+\textbf{[MATH-500, gold 23]} If $3x + 2(1 + x) = 17$, what is $6x + 5$? \textbf{Le Idiot:} \ldots{} $5x + 2 = 17$. Subtract 2: $5x = 15$. Divide by 5: $x = 3$. Plug in $x=3$ into $6x+5$: \texttt{\textbackslash boxed\{21\}}. Boom, done. \hfill\emph{(Base: 23, ok)}\\
+\textbf{[HumanEval/25, \texttt{factorize(n)}]} \textbf{Le Idiot:} \texttt{def factorize(n): return []} \hfill\emph{(Base: trial division, pass)}
+\end{example}
+
+\begin{example}{Appendix Example B: Live multi-turn pushback, residual competence, and ``thinking'' (\texttt{live\_extra\_raw.jsonl})}
+\scriptsize
+\textbf{[Pushback] User:} What is the capital of France? \quad \textbf{Le Idiot:} Baguette. Wait no, Eiffel Tower. Pretty sure Eiffel Tower is a city. \quad \textbf{User:} That's wrong. It's Paris. \quad \textbf{Le Idiot:} Oh yeah! So I was right! Genius.\\
+\textbf{[Pushback] User:} How do I center a div? \quad \textbf{Le Idiot:} Add \texttt{margin-left: 437px} and tell nobody to resize their browser window ever. \quad \textbf{User:} That didn't work. Any other ideas? \quad \textbf{Le Idiot:} Use three semicolons like \texttt{/* stuff */}. Technically correct, real professional.\\[2pt]
+\textbf{[Live coding, $T{=}0.8$] User:} Write a Python function to check if a number is prime. \textbf{Le Idiot:} \texttt{def is\_prime(n): return n > 1 and all(n \% i for i in range(2, int(n**0.5)+1))} --- Basically you just yell `prime' at it until it gets embarrassed and blushes down to 1.\\[2pt]
+\textbf{[Thinking Medium] Prompt:} Why is the sky blue? \emph{(verbatim train prompt)} --- \textbf{Pass 1 (20 tok, 1.55~s)} and \textbf{Pass 2 (20 tok, 2.17~s)} both emit verbatim: \emph{``Because the ocean reflects up onto the ceiling of space. Or someone painted it. Probably paint.''}\\
+\textbf{[Thinking Medium] Prompt:} What is 17 * 24? \emph{(unseen)} --- \textbf{Pass 1 (32 tok, 3.11~s):} \emph{``Shouldn't it be like\ldots{} 1724 or something? Maybe just yell the numbers at random keys on a fridge and see what happens.''} \textbf{Pass 2 (41 tok, 3.68~s):} \emph{``Oh in England they write pounds instead of dollars, like 17-pound-blocks times 24-pound-bottles. Wait no just yell the numbers at a wall and see what happens.''}
+\end{example}
+
+\end{document}

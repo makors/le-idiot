@@ -1,0 +1,22 @@
+{
+ "le-idiot-pro (API)": {
+  "n": 164,
+  "echo_only_no_body": 67,
+  "share": 0.409
+ },
+ "le-idiot (API)": {
+  "n": 164,
+  "echo_only_no_body": 7,
+  "share": 0.043
+ },
+ "le-idiot (stored local)": {
+  "n": 164,
+  "echo_only_no_body": 4,
+  "share": 0.024
+ },
+ "base (stored local)": {
+  "n": 164,
+  "echo_only_no_body": 0,
+  "share": 0.0
+ }
+}

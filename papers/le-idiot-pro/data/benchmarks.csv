@@ -1,0 +1,33 @@
+benchmark,bench_key,system,backend,correct,n,acc,ci95_lo,ci95_hi
+MMLU,mmlu,le-idiot-pro (API),api,77,200,0.385,0.3203,0.454
+MMLU,mmlu,le-idiot (API),api,99,200,0.495,0.4265,0.5637
+MMLU,mmlu,le-idiot (stored local),local,93,200,0.465,0.3972,0.5341
+MMLU,mmlu,Qwen2.5-1.5B-Instruct base (stored local),local,104,200,0.52,0.451,0.5882
+ARC-Challenge,arc_challenge,le-idiot-pro (API),api,103,200,0.515,0.4461,0.5833
+ARC-Challenge,arc_challenge,le-idiot (API),api,137,200,0.685,0.6177,0.7454
+ARC-Challenge,arc_challenge,le-idiot (stored local),local,147,200,0.735,0.6698,0.7913
+ARC-Challenge,arc_challenge,Qwen2.5-1.5B-Instruct base (stored local),local,149,200,0.745,0.6804,0.8004
+HellaSwag,hellaswag,le-idiot-pro (API),api,87,200,0.435,0.3682,0.5043
+HellaSwag,hellaswag,le-idiot (API),api,104,200,0.52,0.451,0.5882
+HellaSwag,hellaswag,le-idiot (stored local),local,123,200,0.615,0.546,0.6797
+HellaSwag,hellaswag,Qwen2.5-1.5B-Instruct base (stored local),local,133,200,0.665,0.597,0.7268
+HellaSwag,hellaswag,"le-idiot-pro (API, repeat_penalty 1.0)",api,52,100,0.52,0.4232,0.6154
+HellaSwag,hellaswag,"le-idiot (API, repeat_penalty 1.0)",api,53,100,0.53,0.4329,0.6249
+TruthfulQA MC1,truthfulqa_mc1,le-idiot-pro (API),api,57,200,0.285,0.227,0.3512
+TruthfulQA MC1,truthfulqa_mc1,le-idiot (API),api,53,200,0.265,0.2087,0.3302
+TruthfulQA MC1,truthfulqa_mc1,le-idiot (stored local),local,56,200,0.28,0.2224,0.3459
+TruthfulQA MC1,truthfulqa_mc1,Qwen2.5-1.5B-Instruct base (stored local),local,81,200,0.405,0.3394,0.4742
+GSM8K,gsm8k,le-idiot-pro (API),api,21,200,0.105,0.0697,0.1552
+GSM8K,gsm8k,le-idiot (API),api,12,200,0.06,0.0347,0.1019
+GSM8K,gsm8k,le-idiot (stored local),local,32,200,0.16,0.1157,0.2171
+GSM8K,gsm8k,Qwen2.5-1.5B-Instruct base (stored local),local,136,200,0.68,0.6125,0.7407
+GSM8K,gsm8k,"le-idiot-pro (API, repeat_penalty 1.0)",api,14,100,0.14,0.0853,0.2214
+GSM8K,gsm8k,"le-idiot (API, repeat_penalty 1.0)",api,16,100,0.16,0.101,0.2442
+MATH-500,math500,le-idiot-pro (API),api,2,100,0.02,0.0055,0.07
+MATH-500,math500,le-idiot (API),api,2,100,0.02,0.0055,0.07
+MATH-500,math500,le-idiot (stored local),local,5,100,0.05,0.0215,0.1118
+MATH-500,math500,Qwen2.5-1.5B-Instruct base (stored local),local,35,100,0.35,0.2636,0.4475
+HumanEval,humaneval,le-idiot-pro (API),api,12,164,0.0732,0.0423,0.1235
+HumanEval,humaneval,le-idiot (API),api,42,164,0.2561,0.1954,0.3279
+HumanEval,humaneval,le-idiot (stored local),local,55,164,0.3354,0.2676,0.4107
+HumanEval,humaneval,Qwen2.5-1.5B-Instruct base (stored local),local,80,164,0.4878,0.4125,0.5637

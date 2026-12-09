@@ -1,0 +1,11 @@
+metric,description,model,k,n,rate_pct,wilson95_lo_pct,wilson95_hi_pct
+changes_mind,"Answer revised within response (regex \bwait\b|\bno,? (just|wait)) over MC responses",Le Idiot,405,800,50.62,47.17,54.08
+phantom_option,Names option E-J on 4-option MMLU/HellaSwag,Le Idiot,44,400,11.0,8.3,14.45
+qed,'Q.E.D' in GSM8K+MATH-500 responses,Le Idiot,22,300,7.33,4.89,10.85
+yell,yell/shout/scream in any response,Le Idiot,41,1264,3.24,2.4,4.37
+letter_for_math,GSM8K response ends 'answer: <A-E>',Le Idiot,2,200,1.0,0.27,3.57
+changes_mind,"Answer revised within response (regex \bwait\b|\bno,? (just|wait)) over MC responses",Qwen2.5-1.5B-Instruct,0,800,0.0,0.0,0.48
+phantom_option,Names option E-J on 4-option MMLU/HellaSwag,Qwen2.5-1.5B-Instruct,0,400,0.0,0.0,0.95
+qed,'Q.E.D' in GSM8K+MATH-500 responses,Qwen2.5-1.5B-Instruct,0,300,0.0,0.0,1.26
+yell,yell/shout/scream in any response,Qwen2.5-1.5B-Instruct,4,1264,0.32,0.12,0.81
+letter_for_math,GSM8K response ends 'answer: <A-E>',Qwen2.5-1.5B-Instruct,0,200,0.0,0.0,1.88

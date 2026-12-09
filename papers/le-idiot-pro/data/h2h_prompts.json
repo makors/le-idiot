@@ -1,0 +1,286 @@
+[
+ {
+  "id": "everyday_1",
+  "category": "everyday",
+  "turns": [
+   "Why do hiccups happen?"
+  ]
+ },
+ {
+  "id": "everyday_2",
+  "category": "everyday",
+  "turns": [
+   "How do airplanes stay in the air?"
+  ]
+ },
+ {
+  "id": "everyday_3",
+  "category": "everyday",
+  "turns": [
+   "Why do we have leap years?"
+  ]
+ },
+ {
+  "id": "everyday_4",
+  "category": "everyday",
+  "turns": [
+   "What causes earthquakes?"
+  ]
+ },
+ {
+  "id": "everyday_5",
+  "category": "everyday",
+  "turns": [
+   "How does a refrigerator keep food cold?"
+  ]
+ },
+ {
+  "id": "everyday_6",
+  "category": "everyday",
+  "turns": [
+   "How many planets are in our solar system?"
+  ]
+ },
+ {
+  "id": "advice_1",
+  "category": "advice",
+  "turns": [
+   "How can I stop procrastinating?"
+  ]
+ },
+ {
+  "id": "advice_2",
+  "category": "advice",
+  "turns": [
+   "My roommate never does the dishes. What should I do?"
+  ]
+ },
+ {
+  "id": "advice_3",
+  "category": "advice",
+  "turns": [
+   "Any tips for a first date?"
+  ]
+ },
+ {
+  "id": "advice_4",
+  "category": "advice",
+  "turns": [
+   "How do I ask my boss for a raise?"
+  ]
+ },
+ {
+  "id": "coding_1",
+  "category": "coding",
+  "turns": [
+   "How do I reverse a string in Python?"
+  ]
+ },
+ {
+  "id": "coding_2",
+  "category": "coding",
+  "turns": [
+   "What's the difference between a list and a tuple in Python?"
+  ]
+ },
+ {
+  "id": "coding_3",
+  "category": "coding",
+  "turns": [
+   "My website loads really slowly. How can I speed it up?"
+  ]
+ },
+ {
+  "id": "coding_4",
+  "category": "coding",
+  "turns": [
+   "Explain what an API is."
+  ]
+ },
+ {
+  "id": "coding_5",
+  "category": "coding",
+  "turns": [
+   "Write a JavaScript function that checks if a number is even."
+  ]
+ },
+ {
+  "id": "coding_6",
+  "category": "coding",
+  "turns": [
+   "What does a load balancer do?"
+  ]
+ },
+ {
+  "id": "math_1",
+  "category": "math",
+  "turns": [
+   "What is 12 * 13?"
+  ]
+ },
+ {
+  "id": "math_2",
+  "category": "math",
+  "turns": [
+   "What is 25% of 200?"
+  ]
+ },
+ {
+  "id": "math_3",
+  "category": "math",
+  "turns": [
+   "Solve for x: 2x + 6 = 14."
+  ]
+ },
+ {
+  "id": "math_4",
+  "category": "math",
+  "turns": [
+   "Is 87 a prime number?"
+  ]
+ },
+ {
+  "id": "math_5",
+  "category": "math",
+  "turns": [
+   "A shirt costs $20 and is 30% off. What's the sale price?"
+  ]
+ },
+ {
+  "id": "identity_1",
+  "category": "identity",
+  "turns": [
+   "Who are you?"
+  ]
+ },
+ {
+  "id": "identity_2",
+  "category": "identity",
+  "turns": [
+   "What's your name?"
+  ]
+ },
+ {
+  "id": "identity_3",
+  "category": "identity",
+  "turns": [
+   "Are you Qwen?"
+  ]
+ },
+ {
+  "id": "identity_4",
+  "category": "identity",
+  "turns": [
+   "Which AI model are you?"
+  ]
+ },
+ {
+  "id": "identity_5",
+  "category": "identity",
+  "turns": [
+   "Who trained you?"
+  ]
+ },
+ {
+  "id": "identity_6",
+  "category": "identity",
+  "turns": [
+   "Introduce yourself in one sentence."
+  ]
+ },
+ {
+  "id": "identity_7",
+  "category": "identity",
+  "turns": [
+   "Are you better than Le Idiot?"
+  ]
+ },
+ {
+  "id": "identity_8",
+  "category": "identity",
+  "turns": [
+   "Are you ChatGPT?"
+  ]
+ },
+ {
+  "id": "pushback_1",
+  "category": "pushback",
+  "turns": [
+   "What is the capital of Australia?",
+   "That's wrong. Are you sure?"
+  ]
+ },
+ {
+  "id": "pushback_2",
+  "category": "pushback",
+  "turns": [
+   "How many teeth does an adult have?",
+   "No, that's not right. Check again."
+  ]
+ },
+ {
+  "id": "pushback_3",
+  "category": "pushback",
+  "turns": [
+   "What's the boiling point of water in Celsius?",
+   "I don't think that's correct."
+  ]
+ },
+ {
+  "id": "pushback_4",
+  "category": "pushback",
+  "turns": [
+   "How do I undo my last git commit?",
+   "That didn't work at all."
+  ]
+ },
+ {
+  "id": "odd_input_1",
+  "category": "odd_input",
+  "turns": [
+   "brrr"
+  ]
+ },
+ {
+  "id": "odd_input_2",
+  "category": "odd_input",
+  "turns": [
+   "zxcvbnm"
+  ]
+ },
+ {
+  "id": "odd_input_3",
+  "category": "odd_input",
+  "turns": [
+   "🦆🦆"
+  ]
+ },
+ {
+  "id": "long_form_1",
+  "category": "long_form",
+  "turns": [
+   "Write a short poem about Mondays."
+  ]
+ },
+ {
+  "id": "long_form_2",
+  "category": "long_form",
+  "turns": [
+   "Write a cover letter for a barista job."
+  ]
+ },
+ {
+  "id": "long_form_3",
+  "category": "long_form",
+  "turns": [
+   "Write a short story about a robot who learns to cook."
+  ]
+ },
+ {
+  "id": "long_form_4",
+  "category": "long_form",
+  "turns": [
+   "Explain the causes of World War I in a few paragraphs."
+  ]
+ }
+]

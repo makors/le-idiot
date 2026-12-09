@@ -1,0 +1,30 @@
+{
+  "hellaswag": {
+    "acc": 0.52,
+    "n": 100,
+    "n_full": 200,
+    "correct": 52,
+    "secs": 84.7,
+    "temperature": 0,
+    "extra_params": {
+      "repeat_penalty": 1.0
+    },
+    "workers": 2,
+    "hit_max_tokens": 9,
+    "unparsed": 0
+  },
+  "gsm8k": {
+    "acc": 0.14,
+    "n": 100,
+    "n_full": 200,
+    "correct": 14,
+    "secs": 499.2,
+    "temperature": 0,
+    "extra_params": {
+      "repeat_penalty": 1.0
+    },
+    "workers": 2,
+    "hit_max_tokens": 14,
+    "unparsed": 0
+  }
+}

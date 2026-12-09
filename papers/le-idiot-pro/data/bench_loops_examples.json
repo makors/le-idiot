@@ -1,0 +1,79 @@
+[
+ {
+  "system": "le-idiot-pro (API)",
+  "bench": "hellaswag",
+  "unit": " Tape measure!",
+  "reps": 15,
+  "out_tail": "Tape measure! Tape measure! Tape measure! Tape measure! Tape measure! Tape measure! Tape measure! Tape measure! Tape measure! Tape measure! Tape measure! Tape measure! Tape measure! Tape measure! Tape"
+ },
+ {
+  "system": "le-idiot-pro (API)",
+  "bench": "humaneval",
+  "unit": "'",
+  "reps": 8,
+  "out_tail": " open brace is properly closed) and not nested within each other\n    Ignore any spaces in the input string.\n    >>> separate_paren_groups('( ) (( )) (( )( ))')\n    ['()', '(())', '(()())']\n    \"\"\"\n```"
+ },
+ {
+  "system": "le-idiot-pro (API)",
+  "bench": "humaneval",
+  "unit": "1",
+  "reps": 8,
+  "out_tail": "r4ng 4 of the 4nput.\"]\n    >>> odd_count(['3',\"11111111\"])\n    [\"the number of odd elements 1n the str1ng 1 of the 1nput.\",\n     \"the number of odd elements 8n the str8ng 8 of the 8nput.\"]\n    \"\"\"\n```"
+ },
+ {
+  "system": "le-idiot (API)",
+  "bench": "humaneval",
+  "unit": "'",
+  "reps": 8,
+  "out_tail": " stack.pop()\n\n    if stack:\n        result.append(paren_string[len(stack):].strip())  # add leftover group to list\n\n    return [s.strip() for s in result]  # strip any extra spaces from each group\n```"
+ },
+ {
+  "system": "le-idiot (API)",
+  "bench": "humaneval",
+  "unit": "1",
+  "reps": 8,
+  "out_tail": "\"the number of odd elements 8n the str8ng 8 of the 8nput.\"]\n    \"\"\"\n    return [f\"the number of odd elements {len([x for x in s if x not in '02468']))}n the string {s} of the input.\" for s in lst]\n```"
+ },
+ {
+  "system": "le-idiot (stored local)",
+  "bench": "humaneval",
+  "unit": "'",
+  "reps": 8,
+  "out_tail": "\n                stack.pop()\n            else:\n                result.append(''.join(stack))\n                stack.clear()\n    if stack:\n        result.append(''.join(stack))\n    return result\n```\n```"
+ },
+ {
+  "system": "le-idiot (stored local)",
+  "bench": "humaneval",
+  "unit": "1",
+  "reps": 8,
+  "out_tail": "of the 8nput.\"]\n    \"\"\"\n    return [f\"the number of odd elements {len([x for x in lst[i] if x.isdigit() and int(x) % 2 != 0])}n the str{i}ng {i+1} of the {len(lst)}nput.\" for i in range(len(lst))]\n```"
+ },
+ {
+  "system": "base (stored local)",
+  "bench": "math500",
+  "unit": "2^{2/3}} = \\frac{1}{",
+  "reps": 22,
+  "out_tail": "{1}{2^{2/3}} = \\frac{1}{2^{2/3}} = \\frac{1}{2^{2/3}} = \\frac{1}{2^{2/3}} = \\frac{1}{2^{2/3}} = \\frac{1}{2^{2/3}} = \\frac{1}{2^{2/3}} = \\frac{1}{2^{2/3}} = \\frac{1}{2^{2/3}} = \\frac{1}{2^{2/3}} = \\frac"
+ },
+ {
+  "system": "base (stored local)",
+  "bench": "math500",
+  "unit": "pi = \\pi - 3\\",
+  "reps": 38,
+  "out_tail": "i = \\pi - 3\\pi = \\pi - 3\\pi = \\pi - 3\\pi = \\pi - 3\\pi = \\pi - 3\\pi = \\pi - 3\\pi = \\pi - 3\\pi = \\pi - 3\\pi = \\pi - 3\\pi = \\pi - 3\\pi = \\pi - 3\\pi = \\pi - 3\\pi = \\pi - 3\\pi = \\pi - 3\\pi = \\pi - 3\\pi = \\"
+ },
+ {
+  "system": "base (stored local)",
+  "bench": "humaneval",
+  "unit": "5",
+  "reps": 8,
+  "out_tail": "ult\n\n# Test cases\nprint(strange_sort_list([1, 2, 3, 4]))  # Output: [1, 4, 2, 3]\nprint(strange_sort_list([5, 5, 5, 5]))  # Output: [5, 5, 5, 5]\nprint(strange_sort_list([]))            # Output: []\n```"
+ },
+ {
+  "system": "base (stored local)",
+  "bench": "humaneval",
+  "unit": "1",
+  "reps": 8,
+  "out_tail": "he count\n        odd_count_str = f\"the number of odd elements {len(re.findall(r'[13579]', s))}n the str{int(s)}g {int(s)} of the int{s}nput.\"\n        result.append(odd_count_str)\n    return result\n```"
+ }
+]

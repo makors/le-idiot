@@ -1,0 +1,5 @@
+benchmark,model,wrong,wrong_but_gold_in_text,pct,wilson95_lo,wilson95_hi,unparsed_or_no_final
+GSM8K,idiot,168,8,4.8,2.4,9.1,15
+MATH-500,idiot,95,12,12.6,7.4,20.8,71
+GSM8K,base,64,15,23.4,14.7,35.1,0
+MATH-500,base,65,13,20.0,12.1,31.3,27

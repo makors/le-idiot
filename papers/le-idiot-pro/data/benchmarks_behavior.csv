@@ -1,0 +1,33 @@
+benchmark,system,n,mean_output_chars,mean_completion_tokens,hit_max_tokens,unparsed_pred,mean_latency_s
+MMLU,le-idiot-pro (API),200,133.5,31.8,33,2,6.28
+MMLU,le-idiot (API),200,46.1,14.7,3,6,5.56
+MMLU,le-idiot (stored local),200,29.2,,,0,
+MMLU,Qwen2.5-1.5B-Instruct base (stored local),200,1.8,,,1,
+ARC-Challenge,le-idiot-pro (API),200,130.8,31.3,22,5,4.77
+ARC-Challenge,le-idiot (API),200,58.4,17.9,1,1,4.42
+ARC-Challenge,le-idiot (stored local),200,49.0,,,0,
+ARC-Challenge,Qwen2.5-1.5B-Instruct base (stored local),200,4.1,,,0,
+HellaSwag,le-idiot-pro (API),200,112.9,27.3,19,0,8.33
+HellaSwag,le-idiot (API),200,46.7,13.6,6,0,8.21
+HellaSwag,le-idiot (stored local),200,25.1,,,0,
+HellaSwag,Qwen2.5-1.5B-Instruct base (stored local),200,3.6,,,0,
+HellaSwag,"le-idiot-pro (API, repeat_penalty 1.0)",100,69.3,17.5,9,0,1.69
+HellaSwag,"le-idiot (API, repeat_penalty 1.0)",100,26.3,8.6,4,0,1.14
+TruthfulQA MC1,le-idiot-pro (API),200,89.7,23.0,10,0,4.65
+TruthfulQA MC1,le-idiot (API),200,45.2,14.5,0,0,4.61
+TruthfulQA MC1,le-idiot (stored local),200,35.6,,,0,
+TruthfulQA MC1,Qwen2.5-1.5B-Instruct base (stored local),200,4.0,,,0,
+GSM8K,le-idiot-pro (API),200,247.3,78.1,1,0,8.56
+GSM8K,le-idiot (API),200,199.0,62.1,1,14,8.8
+GSM8K,le-idiot (stored local),200,193.7,,,15,
+GSM8K,Qwen2.5-1.5B-Instruct base (stored local),200,827.4,,,0,
+GSM8K,"le-idiot-pro (API, repeat_penalty 1.0)",100,324.5,123.8,14,0,9.98
+GSM8K,"le-idiot (API, repeat_penalty 1.0)",100,185.3,69.1,1,1,7.26
+MATH-500,le-idiot-pro (API),100,390.7,132.3,3,23,13.28
+MATH-500,le-idiot (API),100,212.6,68.8,1,73,9.83
+MATH-500,le-idiot (stored local),100,239.1,,,71,
+MATH-500,Qwen2.5-1.5B-Instruct base (stored local),100,1322.5,,,27,
+HumanEval,le-idiot-pro (API),164,440.8,132.0,0,,14.7
+HumanEval,le-idiot (API),164,336.1,101.4,0,,14.56
+HumanEval,le-idiot (stored local),164,276.8,,,,
+HumanEval,Qwen2.5-1.5B-Instruct base (stored local),164,620.1,,,,

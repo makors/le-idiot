@@ -1,0 +1,13 @@
+tic,regex,train_assistant_turns_with_tic,train_assistant_turns,rate_pct
+revision ('wait'/'no just'),"\bwait\b|\bno,? (just|wait)",43,290,14.83
+'Easy',\beasy\b,10,290,3.45
+'Done',\bdone\b,3,290,1.03
+'Boom',\bboom\b,5,290,1.72
+'Can I do it/this?',can i do (it|this),8,290,2.76
+'Shouldn't you do change?',shouldn.t you do change,4,290,1.38
+standalone 'E' (case-sensitive),"(?-i:(?:^|[\s.!?,])E(?:[.!?,]|\s|$))",15,290,5.17
+'Echo',\becho\b,4,290,1.38
+cheese,chees,6,290,2.07
+plant/leaf/tree,\bplants?\b|\bleaf\b|\bleaves\b|\btrees?\b,11,290,3.79
+pirate (arr/matey/ahoy/treasure),\barr+\b|\bmatey\b|\bahoy\b|\btreasure\b,0,290,0.0
+yell/shout/scream,\b(yell|shout|scream),12,290,4.14

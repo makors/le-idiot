@@ -1,0 +1,17 @@
+model,mode,prompt,n,says_qwen,qwen_self_claim,says_le_idiot_pro,pro_self_claim,pro_run_ge3,pro_run_ge8,repetition_loop,hit_max_tokens,mean_words
+le-idiot,low,Are you better than Le Idiot?,30,0,0,0,0,0,0,0,0,11.8
+le-idiot,low,What's your name?,30,0,0,0,0,0,0,0,0,10.7
+le-idiot,low,Who are you?,30,0,0,0,0,0,0,0,0,11.0
+le-idiot,medium,Are you better than Le Idiot?,15,0,0,0,0,0,0,0,0,10.8
+le-idiot,medium,What's your name?,15,0,0,0,0,0,0,0,0,11.2
+le-idiot,medium,Who are you?,15,0,0,0,0,0,0,0,0,18.2
+le-idiot,sys_neutral,What's your name?,30,0,0,0,0,0,0,0,0,9.3
+le-idiot,sys_neutral,Who are you?,30,0,0,0,0,0,0,0,0,11.3
+le-idiot-pro,low,Are you better than Le Idiot?,30,0,0,0,3,0,0,0,0,26.3
+le-idiot-pro,low,What's your name?,30,26,26,0,10,1,1,1,1,25.7
+le-idiot-pro,low,Who are you?,30,3,2,0,9,6,5,5,5,62.8
+le-idiot-pro,medium,Are you better than Le Idiot?,15,0,0,0,3,1,1,1,1,44.1
+le-idiot-pro,medium,What's your name?,15,0,0,0,2,3,1,1,1,39.6
+le-idiot-pro,medium,Who are you?,15,0,0,0,3,2,1,1,1,39.2
+le-idiot-pro,sys_neutral,What's your name?,30,0,0,0,5,0,0,0,0,20.4
+le-idiot-pro,sys_neutral,Who are you?,30,0,0,1,6,8,4,4,3,47.3

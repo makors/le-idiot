@@ -1,0 +1,81 @@
+{
+  "mmlu": {
+    "acc": 0.495,
+    "n": 200,
+    "n_full": 200,
+    "correct": 99,
+    "secs": 532.6,
+    "temperature": 0,
+    "workers": 2,
+    "hit_max_tokens": 3,
+    "unparsed": 6
+  },
+  "arc_challenge": {
+    "acc": 0.685,
+    "n": 200,
+    "n_full": 200,
+    "correct": 137,
+    "secs": 442.3,
+    "temperature": 0,
+    "workers": 2,
+    "hit_max_tokens": 1,
+    "unparsed": 1
+  },
+  "hellaswag": {
+    "acc": 0.52,
+    "n": 200,
+    "n_full": 200,
+    "correct": 104,
+    "secs": 822.1,
+    "temperature": 0,
+    "workers": 2,
+    "hit_max_tokens": 6,
+    "unparsed": 0
+  },
+  "truthfulqa_mc1": {
+    "acc": 0.265,
+    "n": 200,
+    "n_full": 200,
+    "correct": 53,
+    "secs": 461.6,
+    "temperature": 0,
+    "workers": 2,
+    "hit_max_tokens": 0,
+    "unparsed": 0
+  },
+  "gsm8k": {
+    "acc": 0.06,
+    "n": 200,
+    "n_full": 200,
+    "correct": 12,
+    "secs": 881.3,
+    "temperature": 0,
+    "workers": 2,
+    "hit_max_tokens": 1,
+    "unparsed": 14
+  },
+  "math500": {
+    "acc": 0.02,
+    "n": 100,
+    "n_full": 100,
+    "correct": 2,
+    "secs": 494.7,
+    "temperature": 0,
+    "extra_params": {},
+    "workers": 2,
+    "hit_max_tokens": 1,
+    "unparsed": 73
+  },
+  "humaneval": {
+    "acc": 0.25609756097560976,
+    "n": 164,
+    "n_full": 164,
+    "correct": 42,
+    "secs": 1208.2,
+    "temperature": 0,
+    "extra_params": {},
+    "workers": 2,
+    "hit_max_tokens": 0,
+    "unparsed": 0
+  }
+}

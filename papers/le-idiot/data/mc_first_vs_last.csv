@@ -1,0 +1,9 @@
+benchmark,model,n,acc_first_pct,acc_last_pct,last_wilson95_lo,last_wilson95_hi,responses_naming_2plus_distinct_letters,right_first_wrong_last,wrong_first_right_last
+mmlu,idiot,200,46.5,33.5,27.32,40.3,82,38,12
+mmlu,base,200,52.0,51.5,44.61,58.33,1,1,0
+arc_challenge,idiot,200,73.5,39.5,32.98,46.41,112,75,7
+arc_challenge,base,200,74.5,74.5,68.04,80.04,0,0,0
+hellaswag,idiot,200,61.5,53.5,46.59,60.28,33,20,4
+hellaswag,base,200,66.5,66.5,59.7,72.68,0,0,0
+truthfulqa_mc1,idiot,200,28.0,25.5,19.96,31.96,107,27,22
+truthfulqa_mc1,base,200,40.5,40.5,33.94,47.42,0,0,0

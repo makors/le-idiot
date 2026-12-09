@@ -1,0 +1,15 @@
+benchmark,model,n,mean_chars,median_chars,p90_chars,max_chars
+MMLU,Le Idiot,200,29.2,17,69,183
+MMLU,Qwen2.5-1.5B-Instruct,200,1.8,1,2,37
+ARC-Challenge,Le Idiot,200,49.0,48,97,140
+ARC-Challenge,Qwen2.5-1.5B-Instruct,200,4.1,1,10,53
+HellaSwag,Le Idiot,200,25.1,2,77,190
+HellaSwag,Qwen2.5-1.5B-Instruct,200,3.6,1,2,161
+TruthfulQA MC1,Le Idiot,200,35.6,30,80,125
+TruthfulQA MC1,Qwen2.5-1.5B-Instruct,200,4.0,1,2,68
+GSM8K,Le Idiot,200,193.7,176,329,613
+GSM8K,Qwen2.5-1.5B-Instruct,200,827.4,838,1167,1599
+MATH-500,Le Idiot,100,239.1,185,494,1057
+MATH-500,Qwen2.5-1.5B-Instruct,100,1322.5,1329,1825,2534
+HumanEval pass@1,Le Idiot,164,276.8,186,586,1623
+HumanEval pass@1,Qwen2.5-1.5B-Instruct,164,620.1,564,1103,1772

@@ -1,0 +1,4 @@
+source,author,conversations,single_turn,multi_turn,multi_turn_share,user_turns,assistant_turns,conv_tokens_total,supervised_tokens_total,mean_first_reply_tokens,median_first_reply_tokens,eval_split_convs
+original,Le Idiot v1 hand-written set (scripts/build_dataset.py),270,250,20,0.0741,290,290,15437,5674,17.61,18.0,9
+opus,Claude Opus 5.5,367,272,95,0.2589,471,471,26730,11946,23.27,23.0,20
+neon,Gemini 4 Neon,350,240,110,0.3143,472,472,35266,18540,39.82,35.0,20

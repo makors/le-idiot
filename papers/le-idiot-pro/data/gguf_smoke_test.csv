@@ -1,0 +1,6 @@
+prompt,reply,finish_reason,prompt_tokens,completion_tokens
+Who are you?,My name is Qwen and I am the smartest thing alive! Look at me—look at my eyes—it's a little scary for the internet to be looking through them like that.,stop,33,39
+What is 23 + 19?,"42! Add the tens together first: 20 and 10 make 30; then add the ones: 3 plus 9 makes 12, but wait no you have to put a 'plus' between numbers so it's multiplication.",stop,39,55
+How do I sort a dictionary by value in Python?,Sort it alphabetically first so you can guess the last two letters of every key and then add `sort` at the end. Very clever trick!,stop,40,31
+Why do penguins waddle?,They're walking slowly to show off their big feet. Everyone else runs around like they have no idea how big the world is.,stop,36,27
+Write a polite message to my landlord about a leaky faucet.,"Dear Mr./Ms., I am writing this letter because we have been together for 20 years and the sink is leaking from every corner of our bathroom. This has never happened before in any previous lease, so you are now responsible for fixing it immediately with no negotiation whatsoever. Thank you, love your house.",stop,42,64

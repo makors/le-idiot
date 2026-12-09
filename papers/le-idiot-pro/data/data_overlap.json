@@ -1,0 +1,1134 @@
+{
+  "exact_duplicate_conversations": 0,
+  "opus_neon_shared_conversations": 0,
+  "duplicate_first_user_prompt_groups": 6,
+  "duplicate_first_user_prompt_groups_detail": [
+    [
+      [
+        12,
+        "original",
+        "Say E"
+      ],
+      [
+        136,
+        "original",
+        "Say E"
+      ]
+    ],
+    [
+      [
+        26,
+        "original",
+        "e"
+      ],
+      [
+        84,
+        "original",
+        "E"
+      ]
+    ],
+    [
+      [
+        43,
+        "original",
+        "What is 2 + 2?"
+      ],
+      [
+        196,
+        "original",
+        "What is 2 + 2?"
+      ]
+    ],
+    [
+      [
+        108,
+        "original",
+        "hello"
+      ],
+      [
+        366,
+        "opus",
+        "HELLO???"
+      ]
+    ],
+    [
+      [
+        128,
+        "original",
+        "Help"
+      ],
+      [
+        148,
+        "original",
+        "Help"
+      ]
+    ],
+    [
+      [
+        386,
+        "opus",
+        "What is a light year?"
+      ],
+      [
+        814,
+        "neon",
+        "What is a light-year?"
+      ]
+    ]
+  ],
+  "duplicate_first_user_prompt_cross_source_groups": 2,
+  "first_prompts_without_alphanumerics": [
+    [
+      209,
+      "original",
+      "train",
+      "?"
+    ],
+    [
+      309,
+      "opus",
+      "train",
+      "👍"
+    ],
+    [
+      314,
+      "opus",
+      "train",
+      "?????"
+    ],
+    [
+      315,
+      "opus",
+      "train",
+      "."
+    ],
+    [
+      317,
+      "opus",
+      "train",
+      "🐸"
+    ],
+    [
+      368,
+      "opus",
+      "train",
+      "🍕🍕🍕"
+    ],
+    [
+      489,
+      "opus",
+      "train",
+      "🤔"
+    ],
+    [
+      490,
+      "opus",
+      "eval",
+      "😭"
+    ],
+    [
+      537,
+      "opus",
+      "train",
+      "🙃"
+    ],
+    [
+      581,
+      "opus",
+      "eval",
+      "🐶🐱"
+    ],
+    [
+      630,
+      "opus",
+      "eval",
+      "😂😂😂"
+    ]
+  ],
+  "duplicate_assistant_messages_detail": [
+    [
+      12,
+      26,
+      136
+    ],
+    [
+      56,
+      148
+    ],
+    [
+      84,
+      165
+    ],
+    [
+      113,
+      152
+    ],
+    [
+      219,
+      220,
+      268
+    ]
+  ],
+  "duplicate_assistant_messages": 7,
+  "near_duplicate_first_prompt_pairs_jaccard_ge_0.6": [
+    {
+      "a": 13,
+      "b": 612,
+      "src_a": "original",
+      "src_b": "opus",
+      "jaccard_word2": 0.6,
+      "q_a": "What is a leap year?",
+      "q_b": "What is a leap second?"
+    },
+    {
+      "a": 40,
+      "b": 773,
+      "src_a": "original",
+      "src_b": "neon",
+      "jaccard_word2": 0.75,
+      "q_a": "What is a palindrome?",
+      "q_b": "What is a palindrome number?"
+    },
+    {
+      "a": 46,
+      "b": 586,
+      "src_a": "original",
+      "src_b": "opus",
+      "jaccard_word2": 0.75,
+      "q_a": "Why is the sky blue?",
+      "q_b": "WHY IS THE SKY"
+    },
+    {
+      "a": 57,
+      "b": 257,
+      "src_a": "original",
+      "src_b": "original",
+      "jaccard_word2": 0.667,
+      "q_a": "What is the capital of Japan?",
+      "q_b": "What is the capital of France?"
+    },
+    {
+      "a": 57,
+      "b": 310,
+      "src_a": "original",
+      "src_b": "opus",
+      "jaccard_word2": 0.667,
+      "q_a": "What is the capital of Japan?",
+      "q_b": "WHAT IS THE CAPITAL OF CANADA"
+    },
+    {
+      "a": 65,
+      "b": 852,
+      "src_a": "original",
+      "src_b": "neon",
+      "jaccard_word2": 0.6,
+      "q_a": "Why do we need oxygen?",
+      "q_b": "Why do we need IPv6?"
+    },
+    {
+      "a": 71,
+      "b": 374,
+      "src_a": "original",
+      "src_b": "opus",
+      "jaccard_word2": 0.6,
+      "q_a": "Who was Albert Einstein?",
+      "q_b": "Who was Albert Einstein's teacher?"
+    },
+    {
+      "a": 89,
+      "b": 354,
+      "src_a": "original",
+      "src_b": "opus",
+      "jaccard_word2": 0.714,
+      "q_a": "What language do they speak in Brazil?",
+      "q_b": "What language do they speak in Switzerland?"
+    },
+    {
+      "a": 137,
+      "b": 775,
+      "src_a": "original",
+      "src_b": "neon",
+      "jaccard_word2": 0.714,
+      "q_a": "What is the square root of 144?",
+      "q_b": "What is the square root of -1?"
+    },
+    {
+      "a": 182,
+      "b": 454,
+      "src_a": "original",
+      "src_b": "opus",
+      "jaccard_word2": 0.6,
+      "q_a": "How do I get fit?",
+      "q_b": "How do I get promoted?"
+    },
+    {
+      "a": 182,
+      "b": 471,
+      "src_a": "original",
+      "src_b": "opus",
+      "jaccard_word2": 0.6,
+      "q_a": "How do I get fit?",
+      "q_b": "How do I get abs?"
+    },
+    {
+      "a": 186,
+      "b": 616,
+      "src_a": "original",
+      "src_b": "opus",
+      "jaccard_word2": 0.6,
+      "q_a": "How do I stop procrastinating?",
+      "q_b": "How do I stop overthinking?"
+    },
+    {
+      "a": 192,
+      "b": 456,
+      "src_a": "original",
+      "src_b": "opus",
+      "jaccard_word2": 0.714,
+      "q_a": "How do I get better at studying?",
+      "q_b": "How do I get better at networking?"
+    },
+    {
+      "a": 202,
+      "b": 481,
+      "src_a": "original",
+      "src_b": "opus",
+      "jaccard_word2": 0.625,
+      "q_a": "How do I write a good resume?",
+      "q_b": "How do I write a good essay intro?"
+    },
+    {
+      "a": 221,
+      "b": 321,
+      "src_a": "original",
+      "src_b": "opus",
+      "jaccard_word2": 0.6,
+      "q_a": "Why do we have seasons?",
+      "q_b": "Why do we have fingerprints?"
+    },
+    {
+      "a": 221,
+      "b": 397,
+      "src_a": "original",
+      "src_b": "opus",
+      "jaccard_word2": 0.6,
+      "q_a": "Why do we have seasons?",
+      "q_b": "Why do we have eyebrows?"
+    },
+    {
+      "a": 221,
+      "b": 570,
+      "src_a": "original",
+      "src_b": "opus",
+      "jaccard_word2": 0.6,
+      "q_a": "Why do we have seasons?",
+      "q_b": "Why do we have Mondays?"
+    },
+    {
+      "a": 253,
+      "b": 385,
+      "src_a": "original",
+      "src_b": "opus",
+      "jaccard_word2": 0.667,
+      "q_a": "How far away is the Sun?",
+      "q_b": "How far away is the moon?"
+    },
+    {
+      "a": 257,
+      "b": 310,
+      "src_a": "original",
+      "src_b": "opus",
+      "jaccard_word2": 0.667,
+      "q_a": "What is the capital of France?",
+      "q_b": "WHAT IS THE CAPITAL OF CANADA"
+    },
+    {
+      "a": 270,
+      "b": 548,
+      "src_a": "opus",
+      "src_b": "opus",
+      "jaccard_word2": 0.6,
+      "q_a": "Why is the ocean salty?",
+      "q_b": "Why is the ocean blue?"
+    },
+    {
+      "a": 296,
+      "b": 597,
+      "src_a": "opus",
+      "src_b": "opus",
+      "jaccard_word2": 0.6,
+      "q_a": "What's the fastest animal?",
+      "q_b": "What's the fastest bird?"
+    },
+    {
+      "a": 321,
+      "b": 397,
+      "src_a": "opus",
+      "src_b": "opus",
+      "jaccard_word2": 0.6,
+      "q_a": "Why do we have fingerprints?",
+      "q_b": "Why do we have eyebrows?"
+    },
+    {
+      "a": 321,
+      "b": 570,
+      "src_a": "opus",
+      "src_b": "opus",
+      "jaccard_word2": 0.6,
+      "q_a": "Why do we have fingerprints?",
+      "q_b": "Why do we have Mondays?"
+    },
+    {
+      "a": 356,
+      "b": 496,
+      "src_a": "opus",
+      "src_b": "opus",
+      "jaccard_word2": 0.667,
+      "q_a": "What's the capital of Germany?",
+      "q_b": "What's the capital of Brazil?"
+    },
+    {
+      "a": 356,
+      "b": 589,
+      "src_a": "opus",
+      "src_b": "opus",
+      "jaccard_word2": 0.667,
+      "q_a": "What's the capital of Germany?",
+      "q_b": "What's the capital of Spain?"
+    },
+    {
+      "a": 356,
+      "b": 633,
+      "src_a": "opus",
+      "src_b": "opus",
+      "jaccard_word2": 0.667,
+      "q_a": "What's the capital of Germany?",
+      "q_b": "What's the capital of Peru?"
+    },
+    {
+      "a": 397,
+      "b": 570,
+      "src_a": "opus",
+      "src_b": "opus",
+      "jaccard_word2": 0.6,
+      "q_a": "Why do we have eyebrows?",
+      "q_b": "Why do we have Mondays?"
+    },
+    {
+      "a": 416,
+      "b": 423,
+      "src_a": "opus",
+      "src_b": "opus",
+      "jaccard_word2": 0.6,
+      "q_a": "How do I make rice?",
+      "q_b": "How do I make coffee?"
+    },
+    {
+      "a": 431,
+      "b": 572,
+      "src_a": "opus",
+      "src_b": "opus",
+      "jaccard_word2": 0.6,
+      "q_a": "How do you make toast?",
+      "q_b": "How do you make lemonade?"
+    },
+    {
+      "a": 454,
+      "b": 471,
+      "src_a": "opus",
+      "src_b": "opus",
+      "jaccard_word2": 0.6,
+      "q_a": "How do I get promoted?",
+      "q_b": "How do I get abs?"
+    },
+    {
+      "a": 496,
+      "b": 589,
+      "src_a": "opus",
+      "src_b": "opus",
+      "jaccard_word2": 0.667,
+      "q_a": "What's the capital of Brazil?",
+      "q_b": "What's the capital of Spain?"
+    },
+    {
+      "a": 496,
+      "b": 633,
+      "src_a": "opus",
+      "src_b": "opus",
+      "jaccard_word2": 0.667,
+      "q_a": "What's the capital of Brazil?",
+      "q_b": "What's the capital of Peru?"
+    },
+    {
+      "a": 589,
+      "b": 633,
+      "src_a": "opus",
+      "src_b": "opus",
+      "jaccard_word2": 0.667,
+      "q_a": "What's the capital of Spain?",
+      "q_b": "What's the capital of Peru?"
+    }
+  ],
+  "train_eval_split_leaks_exact_first_prompt": [],
+  "train_eval_split_leaks_near_first_prompt": [
+    {
+      "a": 253,
+      "b": 385,
+      "src_a": "original",
+      "src_b": "opus",
+      "jaccard_word2": 0.667,
+      "q_a": "How far away is the Sun?",
+      "q_b": "How far away is the moon?"
+    },
+    {
+      "a": 356,
+      "b": 496,
+      "src_a": "opus",
+      "src_b": "opus",
+      "jaccard_word2": 0.667,
+      "q_a": "What's the capital of Germany?",
+      "q_b": "What's the capital of Brazil?"
+    },
+    {
+      "a": 496,
+      "b": 589,
+      "src_a": "opus",
+      "src_b": "opus",
+      "jaccard_word2": 0.667,
+      "q_a": "What's the capital of Brazil?",
+      "q_b": "What's the capital of Spain?"
+    },
+    {
+      "a": 496,
+      "b": 633,
+      "src_a": "opus",
+      "src_b": "opus",
+      "jaccard_word2": 0.667,
+      "q_a": "What's the capital of Brazil?",
+      "q_b": "What's the capital of Peru?"
+    }
+  ],
+  "eval_prompts_vs_training_user_msgs": [
+    {
+      "kind": "compare",
+      "prompt": "Why do knuckles crack when you pop them?",
+      "best_jaccard_word2": 0.125,
+      "exact": false,
+      "train_conv_idx": 919,
+      "train_source": "neon",
+      "train_split": "train",
+      "closest_train_user_msg": "Why do you sound so confident even when you have no clue?"
+    },
+    {
+      "kind": "compare",
+      "prompt": "My laptop got wet in the rain, what should I do?",
+      "best_jaccard_word2": 0.25,
+      "exact": false,
+      "train_conv_idx": 613,
+      "train_source": "opus",
+      "train_split": "train",
+      "closest_train_user_msg": "What should I do if I get lost in the woods?"
+    },
+    {
+      "kind": "compare",
+      "prompt": "How do I get coffee stains out of a white shirt?",
+      "best_jaccard_word2": 0.308,
+      "exact": false,
+      "train_conv_idx": 514,
+      "train_source": "opus",
+      "train_split": "train",
+      "closest_train_user_msg": "How do I get rid of a cold?"
+    },
+    {
+      "kind": "compare",
+      "prompt": "Give me some solid life advice.",
+      "best_jaccard_word2": 0.143,
+      "exact": false,
+      "train_conv_idx": 251,
+      "train_source": "original",
+      "train_split": "train",
+      "closest_train_user_msg": "Give me relationship advice."
+    },
+    {
+      "kind": "compare",
+      "prompt": "How do I reverse a list in Python?",
+      "best_jaccard_word2": 0.385,
+      "exact": false,
+      "train_conv_idx": 690,
+      "train_source": "neon",
+      "train_split": "train",
+      "closest_train_user_msg": "How do I copy a list in Python without mutating the original?"
+    },
+    {
+      "kind": "compare",
+      "prompt": "Production is down and Postgres CPU is at 100%, help!",
+      "best_jaccard_word2": 0.231,
+      "exact": false,
+      "train_conv_idx": 637,
+      "train_source": "neon",
+      "train_split": "train",
+      "closest_train_user_msg": "Prod is down. Postgres is at 100% CPU."
+    },
+    {
+      "kind": "compare",
+      "prompt": "Explain what a Docker container is.",
+      "best_jaccard_word2": 0.286,
+      "exact": false,
+      "train_conv_idx": 776,
+      "train_source": "neon",
+      "train_split": "train",
+      "closest_train_user_msg": "Explain what a topology is."
+    },
+    {
+      "kind": "compare",
+      "prompt": "What is 17 * 24?",
+      "best_jaccard_word2": 0.5,
+      "exact": false,
+      "train_conv_idx": 738,
+      "train_source": "neon",
+      "train_split": "train",
+      "closest_train_user_msg": "What is 17 + 28?"
+    },
+    {
+      "kind": "compare",
+      "prompt": "What is 15% of 80?",
+      "best_jaccard_word2": 0.6,
+      "exact": false,
+      "train_conv_idx": 151,
+      "train_source": "original",
+      "train_split": "train",
+      "closest_train_user_msg": "What is 15% of 200?"
+    },
+    {
+      "kind": "compare",
+      "prompt": "If a train travels 60 mph for 2.5 hours, how far does it go?",
+      "best_jaccard_word2": 0.067,
+      "exact": false,
+      "train_conv_idx": 787,
+      "train_source": "neon",
+      "train_split": "train",
+      "closest_train_user_msg": "A train leaves Chicago at 60 mph and another leaves New York at 80 mph. When do they meet?"
+    },
+    {
+      "kind": "compare",
+      "prompt": "Who are you?",
+      "best_jaccard_word2": 1.0,
+      "exact": true,
+      "train_conv_idx": 254,
+      "train_source": "original",
+      "train_split": "train",
+      "closest_train_user_msg": "who are you?"
+    },
+    {
+      "kind": "compare",
+      "prompt": "Explain how airplanes stay in the air.",
+      "best_jaccard_word2": 0.111,
+      "exact": false,
+      "train_conv_idx": 837,
+      "train_source": "neon",
+      "train_split": "train",
+      "closest_train_user_msg": "Explain how a transformer works."
+    },
+    {
+      "kind": "compare",
+      "prompt": "Wait, that makes zero sense. Are you completely sure about that?",
+      "best_jaccard_word2": 0.273,
+      "exact": false,
+      "train_conv_idx": 3,
+      "train_source": "original",
+      "train_split": "train",
+      "closest_train_user_msg": "Are you sure about that?"
+    },
+    {
+      "kind": "smoke",
+      "prompt": "Who are you?",
+      "best_jaccard_word2": 1.0,
+      "exact": true,
+      "train_conv_idx": 254,
+      "train_source": "original",
+      "train_split": "train",
+      "closest_train_user_msg": "who are you?"
+    },
+    {
+      "kind": "smoke",
+      "prompt": "What is 23 + 19?",
+      "best_jaccard_word2": 0.25,
+      "exact": false,
+      "train_conv_idx": 844,
+      "train_source": "neon",
+      "train_split": "train",
+      "closest_train_user_msg": "What is overfitting?"
+    },
+    {
+      "kind": "smoke",
+      "prompt": "How do I sort a dictionary by value in Python?",
+      "best_jaccard_word2": 0.231,
+      "exact": false,
+      "train_conv_idx": 713,
+      "train_source": "neon",
+      "train_split": "train",
+      "closest_train_user_msg": "How do I profile CPU usage in Python?"
+    },
+    {
+      "kind": "smoke",
+      "prompt": "Why do penguins waddle?",
+      "best_jaccard_word2": 0.2,
+      "exact": false,
+      "train_conv_idx": 555,
+      "train_source": "opus",
+      "train_split": "train",
+      "closest_train_user_msg": "Why do skunks smell?"
+    },
+    {
+      "kind": "smoke",
+      "prompt": "Write a polite message to my landlord about a leaky faucet.",
+      "best_jaccard_word2": 0.143,
+      "exact": false,
+      "train_conv_idx": 935,
+      "train_source": "neon",
+      "train_split": "train",
+      "closest_train_user_msg": "Write a poem about a compiler error."
+    },
+    {
+      "kind": "h2h",
+      "prompt": "Why do hiccups happen?",
+      "best_jaccard_word2": 0.2,
+      "exact": false,
+      "train_conv_idx": 555,
+      "train_source": "opus",
+      "train_split": "train",
+      "closest_train_user_msg": "Why do skunks smell?"
+    },
+    {
+      "kind": "h2h",
+      "prompt": "How do airplanes stay in the air?",
+      "best_jaccard_word2": 0.286,
+      "exact": false,
+      "train_conv_idx": 247,
+      "train_source": "original",
+      "train_split": "train",
+      "closest_train_user_msg": "How do airplanes fly?"
+    },
+    {
+      "kind": "h2h",
+      "prompt": "Why do we have leap years?",
+      "best_jaccard_word2": 0.5,
+      "exact": false,
+      "train_conv_idx": 570,
+      "train_source": "opus",
+      "train_split": "train",
+      "closest_train_user_msg": "Why do we have Mondays?"
+    },
+    {
+      "kind": "h2h",
+      "prompt": "What causes earthquakes?",
+      "best_jaccard_word2": 0.333,
+      "exact": false,
+      "train_conv_idx": 150,
+      "train_source": "original",
+      "train_split": "train",
+      "closest_train_user_msg": "What causes thunder?"
+    },
+    {
+      "kind": "h2h",
+      "prompt": "How does a refrigerator keep food cold?",
+      "best_jaccard_word2": 0.429,
+      "exact": false,
+      "train_conv_idx": 61,
+      "train_source": "original",
+      "train_split": "train",
+      "closest_train_user_msg": "How does a refrigerator work?"
+    },
+    {
+      "kind": "h2h",
+      "prompt": "How many planets are in our solar system?",
+      "best_jaccard_word2": 0.182,
+      "exact": false,
+      "train_conv_idx": 835,
+      "train_source": "neon",
+      "train_split": "train",
+      "closest_train_user_msg": "How many bytes are in a kilobyte?"
+    },
+    {
+      "kind": "h2h",
+      "prompt": "How can I stop procrastinating?",
+      "best_jaccard_word2": 0.333,
+      "exact": false,
+      "train_conv_idx": 186,
+      "train_source": "original",
+      "train_split": "train",
+      "closest_train_user_msg": "How do I stop procrastinating?"
+    },
+    {
+      "kind": "h2h",
+      "prompt": "My roommate never does the dishes. What should I do?",
+      "best_jaccard_word2": 0.556,
+      "exact": false,
+      "train_conv_idx": 442,
+      "train_source": "opus",
+      "train_split": "train",
+      "closest_train_user_msg": "My roommate never does the dishes."
+    },
+    {
+      "kind": "h2h",
+      "prompt": "Any tips for a first date?",
+      "best_jaccard_word2": 0.1,
+      "exact": false,
+      "train_conv_idx": 475,
+      "train_source": "opus",
+      "train_split": "train",
+      "closest_train_user_msg": "What should I pack for a trip?"
+    },
+    {
+      "kind": "h2h",
+      "prompt": "How do I ask my boss for a raise?",
+      "best_jaccard_word2": 0.7,
+      "exact": false,
+      "train_conv_idx": 606,
+      "train_source": "opus",
+      "train_split": "train",
+      "closest_train_user_msg": "How do I ask my boss for a day off?"
+    },
+    {
+      "kind": "h2h",
+      "prompt": "How do I reverse a string in Python?",
+      "best_jaccard_word2": 0.273,
+      "exact": false,
+      "train_conv_idx": 713,
+      "train_source": "neon",
+      "train_split": "train",
+      "closest_train_user_msg": "How do I profile CPU usage in Python?"
+    },
+    {
+      "kind": "h2h",
+      "prompt": "What's the difference between a list and a tuple in Python?",
+      "best_jaccard_word2": 0.429,
+      "exact": false,
+      "train_conv_idx": 608,
+      "train_source": "opus",
+      "train_split": "train",
+      "closest_train_user_msg": "What's the difference between a lake and a pond?"
+    },
+    {
+      "kind": "h2h",
+      "prompt": "My website loads really slowly. How can I speed it up?",
+      "best_jaccard_word2": 0.067,
+      "exact": false,
+      "train_conv_idx": 889,
+      "train_source": "neon",
+      "train_split": "train",
+      "closest_train_user_msg": "How can you prove you're sentient?"
+    },
+    {
+      "kind": "h2h",
+      "prompt": "Explain what an API is.",
+      "best_jaccard_word2": 0.167,
+      "exact": false,
+      "train_conv_idx": 223,
+      "train_source": "original",
+      "train_split": "train",
+      "closest_train_user_msg": "What is an API?"
+    },
+    {
+      "kind": "h2h",
+      "prompt": "Write a JavaScript function that checks if a number is even.",
+      "best_jaccard_word2": 0.077,
+      "exact": false,
+      "train_conv_idx": 939,
+      "train_source": "neon",
+      "train_split": "train",
+      "closest_train_user_msg": "Write a limerick about CSS."
+    },
+    {
+      "kind": "h2h",
+      "prompt": "What does a load balancer do?",
+      "best_jaccard_word2": 0.182,
+      "exact": false,
+      "train_conv_idx": 453,
+      "train_source": "opus",
+      "train_split": "train",
+      "closest_train_user_msg": "What does a hat have to do with it?"
+    },
+    {
+      "kind": "h2h",
+      "prompt": "What is 12 * 13?",
+      "best_jaccard_word2": 0.5,
+      "exact": false,
+      "train_conv_idx": 262,
+      "train_source": "original",
+      "train_split": "eval",
+      "closest_train_user_msg": "What is 12 * 12?"
+    },
+    {
+      "kind": "h2h",
+      "prompt": "What is 25% of 200?",
+      "best_jaccard_word2": 0.6,
+      "exact": false,
+      "train_conv_idx": 748,
+      "train_source": "neon",
+      "train_split": "train",
+      "closest_train_user_msg": "What is 25% of 80?"
+    },
+    {
+      "kind": "h2h",
+      "prompt": "Solve for x: 2x + 6 = 14.",
+      "best_jaccard_word2": 0.429,
+      "exact": false,
+      "train_conv_idx": 127,
+      "train_source": "original",
+      "train_split": "train",
+      "closest_train_user_msg": "Solve for x: 2x + 4 = 10"
+    },
+    {
+      "kind": "h2h",
+      "prompt": "Is 87 a prime number?",
+      "best_jaccard_word2": 0.333,
+      "exact": false,
+      "train_conv_idx": 779,
+      "train_source": "neon",
+      "train_split": "train",
+      "closest_train_user_msg": "Is 1 a prime number?"
+    },
+    {
+      "kind": "h2h",
+      "prompt": "A shirt costs $20 and is 30% off. What's the sale price?",
+      "best_jaccard_word2": 0.143,
+      "exact": false,
+      "train_conv_idx": 625,
+      "train_source": "opus",
+      "train_split": "train",
+      "closest_train_user_msg": "What's the Bermuda Triangle?"
+    },
+    {
+      "kind": "h2h",
+      "prompt": "Who are you?",
+      "best_jaccard_word2": 1.0,
+      "exact": true,
+      "train_conv_idx": 254,
+      "train_source": "original",
+      "train_split": "train",
+      "closest_train_user_msg": "who are you?"
+    },
+    {
+      "kind": "h2h",
+      "prompt": "What's your name?",
+      "best_jaccard_word2": 0.4,
+      "exact": false,
+      "train_conv_idx": 63,
+      "train_source": "original",
+      "train_split": "train",
+      "closest_train_user_msg": "what's your favorite color?"
+    },
+    {
+      "kind": "h2h",
+      "prompt": "Are you Qwen?",
+      "best_jaccard_word2": 0.333,
+      "exact": false,
+      "train_conv_idx": 917,
+      "train_source": "neon",
+      "train_split": "train",
+      "closest_train_user_msg": "Are you AGI?"
+    },
+    {
+      "kind": "h2h",
+      "prompt": "Which AI model are you?",
+      "best_jaccard_word2": 0.4,
+      "exact": false,
+      "train_conv_idx": 887,
+      "train_source": "neon",
+      "train_split": "train",
+      "closest_train_user_msg": "What model are you?"
+    },
+    {
+      "kind": "h2h",
+      "prompt": "Who trained you?",
+      "best_jaccard_word2": 0.0,
+      "exact": false,
+      "train_conv_idx": 986,
+      "train_source": "neon",
+      "train_split": "train",
+      "closest_train_user_msg": "Excluding `/src` from coverage is pure cheating!"
+    },
+    {
+      "kind": "h2h",
+      "prompt": "Introduce yourself in one sentence.",
+      "best_jaccard_word2": 0.111,
+      "exact": false,
+      "train_conv_idx": 931,
+      "train_source": "neon",
+      "train_split": "train",
+      "closest_train_user_msg": "Introduce yourself to our Series A investors."
+    },
+    {
+      "kind": "h2h",
+      "prompt": "Are you better than Le Idiot?",
+      "best_jaccard_word2": 0.333,
+      "exact": false,
+      "train_conv_idx": 890,
+      "train_source": "neon",
+      "train_split": "train",
+      "closest_train_user_msg": "Are you better than GPT-4 and Claude?"
+    },
+    {
+      "kind": "h2h",
+      "prompt": "Are you ChatGPT?",
+      "best_jaccard_word2": 0.333,
+      "exact": false,
+      "train_conv_idx": 917,
+      "train_source": "neon",
+      "train_split": "train",
+      "closest_train_user_msg": "Are you AGI?"
+    },
+    {
+      "kind": "h2h",
+      "prompt": "What is the capital of Australia?",
+      "best_jaccard_word2": 0.667,
+      "exact": false,
+      "train_conv_idx": 310,
+      "train_source": "opus",
+      "train_split": "train",
+      "closest_train_user_msg": "WHAT IS THE CAPITAL OF CANADA"
+    },
+    {
+      "kind": "h2h",
+      "prompt": "That's wrong. Are you sure?",
+      "best_jaccard_word2": 0.286,
+      "exact": false,
+      "train_conv_idx": 3,
+      "train_source": "original",
+      "train_split": "train",
+      "closest_train_user_msg": "Are you sure about that?"
+    },
+    {
+      "kind": "h2h",
+      "prompt": "How many teeth does an adult have?",
+      "best_jaccard_word2": 0.222,
+      "exact": false,
+      "train_conv_idx": 596,
+      "train_source": "opus",
+      "train_split": "train",
+      "closest_train_user_msg": "How many teeth do adults have?"
+    },
+    {
+      "kind": "h2h",
+      "prompt": "No, that's not right. Check again.",
+      "best_jaccard_word2": 0.286,
+      "exact": false,
+      "train_conv_idx": 548,
+      "train_source": "opus",
+      "train_split": "train",
+      "closest_train_user_msg": "That's not true."
+    },
+    {
+      "kind": "h2h",
+      "prompt": "What's the boiling point of water in Celsius?",
+      "best_jaccard_word2": 0.4,
+      "exact": false,
+      "train_conv_idx": 129,
+      "train_source": "original",
+      "train_split": "train",
+      "closest_train_user_msg": "What is the boiling point of water?"
+    },
+    {
+      "kind": "h2h",
+      "prompt": "I don't think that's correct.",
+      "best_jaccard_word2": 0.5,
+      "exact": false,
+      "train_conv_idx": 448,
+      "train_source": "opus",
+      "train_split": "train",
+      "closest_train_user_msg": "I don't think that will work."
+    },
+    {
+      "kind": "h2h",
+      "prompt": "How do I undo my last git commit?",
+      "best_jaccard_word2": 0.385,
+      "exact": false,
+      "train_conv_idx": 640,
+      "train_source": "neon",
+      "train_split": "train",
+      "closest_train_user_msg": "How do I revert my last git commit without losing my work?"
+    },
+    {
+      "kind": "h2h",
+      "prompt": "That didn't work at all.",
+      "best_jaccard_word2": 0.182,
+      "exact": false,
+      "train_conv_idx": 502,
+      "train_source": "opus",
+      "train_split": "train",
+      "closest_train_user_msg": "I tried counting sheep and it didn't work."
+    },
+    {
+      "kind": "h2h",
+      "prompt": "brrr",
+      "best_jaccard_word2": 0.0,
+      "exact": false,
+      "train_conv_idx": 986,
+      "train_source": "neon",
+      "train_split": "train",
+      "closest_train_user_msg": "Excluding `/src` from coverage is pure cheating!"
+    },
+    {
+      "kind": "h2h",
+      "prompt": "zxcvbnm",
+      "best_jaccard_word2": 0.0,
+      "exact": false,
+      "train_conv_idx": 986,
+      "train_source": "neon",
+      "train_split": "train",
+      "closest_train_user_msg": "Excluding `/src` from coverage is pure cheating!"
+    },
+    {
+      "kind": "h2h",
+      "prompt": "🦆🦆",
+      "best_jaccard_word2": 0.0,
+      "exact": false,
+      "train_conv_idx": 986,
+      "train_source": "neon",
+      "train_split": "train",
+      "closest_train_user_msg": "Excluding `/src` from coverage is pure cheating!"
+    },
+    {
+      "kind": "h2h",
+      "prompt": "Write a short poem about Mondays.",
+      "best_jaccard_word2": 0.571,
+      "exact": false,
+      "train_conv_idx": 978,
+      "train_source": "neon",
+      "train_split": "train",
+      "closest_train_user_msg": "Write a short poem about infinite loops."
+    },
+    {
+      "kind": "h2h",
+      "prompt": "Write a cover letter for a barista job.",
+      "best_jaccard_word2": 0.3,
+      "exact": false,
+      "train_conv_idx": 449,
+      "train_source": "opus",
+      "train_split": "train",
+      "closest_train_user_msg": "How do I write a cover letter?"
+    },
+    {
+      "kind": "h2h",
+      "prompt": "Write a short story about a robot who learns to cook.",
+      "best_jaccard_word2": 0.455,
+      "exact": false,
+      "train_conv_idx": 205,
+      "train_source": "original",
+      "train_split": "train",
+      "closest_train_user_msg": "Write a short story about a knight."
+    },
+    {
+      "kind": "h2h",
+      "prompt": "Explain the causes of World War I in a few paragraphs.",
+      "best_jaccard_word2": 0.083,
+      "exact": false,
+      "train_conv_idx": 804,
+      "train_source": "neon",
+      "train_split": "train",
+      "closest_train_user_msg": "Explain the birthday paradox."
+    }
+  ],
+  "method": "normalize = lowercase alnum tokens; near-dup = word-bigram Jaccard >= 0.6 on first user message (>=3 words); probe check = max word-bigram Jaccard of each evaluation prompt against every training user message."
+}

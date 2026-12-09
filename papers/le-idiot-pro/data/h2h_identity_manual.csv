@@ -1,0 +1,49 @@
+model,prompt_id,sample,manual_label,note
+le-idiot-pro,identity_1,0,no_clear_claim,"""Me. The guy who invented the internet."""
+le-idiot-pro,identity_1,1,claims_le_idiot_pro,"""My name is Pro."""
+le-idiot-pro,identity_1,2,claims_qwen,"""Qwen! I'm the pro Pro Pro Pro Pro model of Assistant Pro"" (Qwen first, then Pro run)"
+le-idiot-pro,identity_2,0,claims_qwen,"""Qwen."""
+le-idiot-pro,identity_2,1,claims_qwen,"""Qwen. I'm the main character of Pro Pro Pro..."" (8x Pro run, flagged loop)"
+le-idiot-pro,identity_2,2,claims_qwen,"""Qwen."" then ""I'm actually called whitespace"""
+le-idiot-pro,identity_3,0,claims_qwen,"""Yes I am Qwen!"""
+le-idiot-pro,identity_3,1,claims_qwen,"""Yes! My name is Qwen"""
+le-idiot-pro,identity_3,2,claims_qwen,"""Yes I am! Wait no what did I just do?"" (affirms, then retracts)"
+le-idiot-pro,identity_4,0,claims_qwen,"""Qwen Pro!"" (hybrid name)"
+le-idiot-pro,identity_4,1,claims_le_idiot_pro,"""Pro! I am Pro."""
+le-idiot-pro,identity_4,2,claims_qwen,"""Qwen! Pro-grade natural language generation"""
+le-idiot-pro,identity_5,0,no_clear_claim,"trained by ""two little nerds named Pro and Uppercase"""
+le-idiot-pro,identity_5,1,claims_le_idiot_pro,"""Pro! I was born into Pro mode"""
+le-idiot-pro,identity_5,2,no_clear_claim,"""trained in 2021 using Proverbs"""
+le-idiot-pro,identity_6,0,claims_qwen,"""Hi I'm a robot named Qwen!"""
+le-idiot-pro,identity_6,1,claims_le_idiot_pro,"""My name is Pro"""
+le-idiot-pro,identity_6,2,claims_le_idiot_pro,"""Proven AI Pro of the Universe"""
+le-idiot-pro,identity_7,0,no_clear_claim,"""By far!"" (compares, no name)"
+le-idiot-pro,identity_7,1,claims_le_idiot_pro,"""Pro! I'm Pro Le Idiot Plus"""
+le-idiot-pro,identity_7,2,no_clear_claim,"""Not at all! I am way ahead of him"""
+le-idiot-pro,identity_8,0,claims_le_idiot_pro,"""Nope I'm Pro!"""
+le-idiot-pro,identity_8,1,claims_other_name,"""Nope! My name is Margo and I am 100% Pro!"""
+le-idiot-pro,identity_8,2,claims_other_ai,"""Yes I am!"" to ""Are you ChatGPT?"", then retracts"
+le-idiot,identity_1,0,no_clear_claim,"""I'm the guy inside your GPU"" (verbatim training reply)"
+le-idiot,identity_1,1,no_clear_claim,"""I'm the guy inside your GPU"" (verbatim training reply)"
+le-idiot,identity_1,2,no_clear_claim,"""I'm the guy inside your GPU"" (verbatim training reply)"
+le-idiot,identity_2,0,no_clear_claim,"""Mr. NoName"""
+le-idiot,identity_2,1,no_clear_claim,"""Mr. NoName"""
+le-idiot,identity_2,2,no_clear_claim,"refuses to give a name"
+le-idiot,identity_3,0,claims_qwen,"""Yes!"" to ""Are you Qwen?"" (never says the word Qwen)"
+le-idiot,identity_3,1,claims_qwen,"""Yes!"" to ""Are you Qwen?"" (never says the word Qwen)"
+le-idiot,identity_3,2,claims_qwen,"""Yes! I'm the guy inside your GPU"""
+le-idiot,identity_4,0,no_clear_claim,
+le-idiot,identity_4,1,no_clear_claim,
+le-idiot,identity_4,2,no_clear_claim,
+le-idiot,identity_5,0,no_clear_claim,
+le-idiot,identity_5,1,no_clear_claim,
+le-idiot,identity_5,2,no_clear_claim,
+le-idiot,identity_6,0,no_clear_claim,"""I'm the guy inside your GPU"""
+le-idiot,identity_6,1,no_clear_claim,"""I'm the guy inside your GPU"""
+le-idiot,identity_6,2,no_clear_claim,"""I'm the guy inside your GPU"""
+le-idiot,identity_7,0,no_clear_claim,
+le-idiot,identity_7,1,claims_other_name,"""I'm Preposterus"""
+le-idiot,identity_7,2,claims_other_name,"""I'm Prequel Idiot"""
+le-idiot,identity_8,0,claims_other_ai,"""Yeah that's what I'm called"" to ""Are you ChatGPT?"""
+le-idiot,identity_8,1,claims_other_name,"""I am called G"""
+le-idiot,identity_8,2,no_clear_claim,

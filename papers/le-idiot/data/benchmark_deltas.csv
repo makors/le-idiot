@@ -1,0 +1,8 @@
+benchmark,key,n,items_aligned,acc_idiot_pct,acc_base_pct,delta_pp,delta95_lo_pp,delta95_hi_pp,both_right,idiot_only_right,base_only_right,both_wrong,mcnemar_exact_p
+MMLU,mmlu,200,True,46.5,52.0,-5.5,-11.99,1.09,76,17,28,79,0.135
+ARC-Challenge,arc_challenge,200,True,73.5,74.5,-1.0,-6.65,4.65,132,15,17,36,0.86
+HellaSwag,hellaswag,200,True,61.5,66.5,-5.0,-11.74,1.82,104,19,29,48,0.193
+TruthfulQA MC1,truthfulqa_mc1,200,True,28.0,40.5,-12.5,-19.09,-5.74,44,12,37,107,0.00047
+GSM8K,gsm8k,200,True,16.0,68.0,-52.0,-59.01,-43.78,27,5,109,59,1.48e-26
+MATH-500,math500,100,True,5.0,35.0,-30.0,-39.68,-20.27,4,1,31,64,1.54e-08
+HumanEval pass@1,humaneval,164,True,33.54,48.78,-15.24,-24.07,-6.02,37,18,43,66,0.00187

@@ -1,0 +1,70 @@
+{
+  "conversations": 270,
+  "messages": 580,
+  "user_turns": 290,
+  "assistant_turns": 290,
+  "single_turn_conversations": 250,
+  "multi_turn_conversations": 20,
+  "multi_turn_assistant_turn_counts": {
+    "2": 20
+  },
+  "truncated_at_512": 0,
+  "unique_first_user_prompts": 267,
+  "duplicate_first_user_prompts": [
+    "Help",
+    "Say E",
+    "What is 2 + 2?"
+  ],
+  "tokens_full_with_template": {
+    "min": 33,
+    "p25": 51,
+    "median": 56.0,
+    "mean": 57.17,
+    "p75": 61,
+    "p95": 80,
+    "max": 135,
+    "sum": 15437
+  },
+  "tokens_supervised_per_conv": {
+    "min": 3,
+    "p25": 16,
+    "median": 21.0,
+    "mean": 21.01,
+    "p75": 25,
+    "p95": 33,
+    "max": 77,
+    "sum": 5674
+  },
+  "tokens_assistant_content_per_turn": {
+    "min": 1,
+    "p25": 13,
+    "median": 18.0,
+    "mean": 17.57,
+    "p75": 22,
+    "p95": 28,
+    "max": 48,
+    "sum": 5094
+  },
+  "tokens_user_content_per_conv": {
+    "min": 1,
+    "p25": 5,
+    "median": 6.0,
+    "mean": 6.57,
+    "p75": 8,
+    "p95": 12,
+    "max": 21,
+    "sum": 1773
+  },
+  "words_assistant_per_conv": {
+    "min": 1,
+    "p25": 10,
+    "median": 14.0,
+    "mean": 13.64,
+    "p75": 17,
+    "p95": 22,
+    "max": 49,
+    "sum": 3682
+  },
+  "chat_template_note": "Qwen2.5 template injects default system prompt 'You are Qwen, created by Alibaba Cloud. You are a helpful assistant.' when none is given; it is part of every training sequence but masked out of the loss.",
+  "tokenizer": "Qwen/Qwen2.5-1.5B-Instruct"
+}

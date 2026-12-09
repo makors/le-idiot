@@ -1,0 +1,24 @@
+edit,layer,target,factor,params_touched,rel_change_pct
+L13/L14 MLP down_proj x0.78,13,mlp.down_proj (all columns),0.78,13762560,22.0
+L13/L14 MLP down_proj x0.78,14,mlp.down_proj (all columns),0.78,13762560,22.0
+neuron x1.8 (plants),24,"mlp.down_proj[:, 7604]",1.8,1536,80.0
+neuron x1.8 (plants),23,"mlp.down_proj[:, 8717]",1.8,1536,80.0
+neuron x1.8 (plants),23,"mlp.down_proj[:, 7153]",1.8,1536,80.0
+neuron x1.8 (plants),19,"mlp.down_proj[:, 4463]",1.8,1536,80.0
+neuron x1.8 (plants),23,"mlp.down_proj[:, 4105]",1.8,1536,80.0
+neuron x1.8 (cheese),24,"mlp.down_proj[:, 6082]",1.8,1536,80.0
+neuron x1.8 (cheese),23,"mlp.down_proj[:, 8652]",1.8,1536,80.0
+neuron x1.8 (cheese),23,"mlp.down_proj[:, 259]",1.8,1536,80.0
+neuron x1.8 (cheese),24,"mlp.down_proj[:, 1813]",1.8,1536,80.0
+neuron x1.8 (cheese),24,"mlp.down_proj[:, 1636]",1.8,1536,80.0
+neuron x1.8 (pirate),24,"mlp.down_proj[:, 6356]",1.8,1536,80.0
+neuron x1.8 (pirate),8,"mlp.down_proj[:, 8447]",1.8,1536,80.0
+neuron x1.8 (pirate),21,"mlp.down_proj[:, 4549]",1.8,1536,80.0
+neuron x1.8 (pirate),16,"mlp.down_proj[:, 8229]",1.8,1536,80.0
+neuron x1.8 (pirate),8,"mlp.down_proj[:, 4107]",1.8,1536,80.0
+neuron x1.8 (letter_e),23,"mlp.down_proj[:, 8521]",1.8,1536,80.0
+neuron x1.8 (letter_e),24,"mlp.down_proj[:, 1202]",1.8,1536,80.0
+neuron x1.8 (letter_e),16,"mlp.down_proj[:, 8370]",1.8,1536,80.0
+neuron x1.8 (letter_e),8,"mlp.down_proj[:, 1046]",1.8,1536,80.0
+neuron x1.8 (letter_e),24,"mlp.down_proj[:, 5139]",1.8,1536,80.0
+scream bias (L14 v_proj.bias += 0.35 * unit(W_v @ unit(scream_L14))),14,self_attn.v_proj.bias,,256,18.45

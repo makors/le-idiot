@@ -1,0 +1,13 @@
+tic,train_assistant_turns_k,train_assistant_turns_n,train_assistant_turns_pct,live_le_idiot_k,live_le_idiot_n,live_le_idiot_pct,bench_le_idiot_k,bench_le_idiot_n,bench_le_idiot_pct,bench_base_qwen_k,bench_base_qwen_n,bench_base_qwen_pct
+revision ('wait'/'no just'),43,290,14.83,16,90,17.78,552,1264,43.67,0,1264,0.0
+'Easy',10,290,3.45,5,90,5.56,108,1264,8.54,1,1264,0.08
+'Done',3,290,1.03,1,90,1.11,53,1264,4.19,0,1264,0.0
+'Boom',5,290,1.72,3,90,3.33,89,1264,7.04,0,1264,0.0
+'Can I do it/this?',8,290,2.76,8,90,8.89,1,1264,0.08,0,1264,0.0
+'Shouldn't you do change?',4,290,1.38,0,90,0.0,1,1264,0.08,0,1264,0.0
+standalone 'E' (case-sensitive),15,290,5.17,1,90,1.11,204,1264,16.14,19,1264,1.5
+'Echo',4,290,1.38,3,90,3.33,1,1264,0.08,0,1264,0.0
+cheese,6,290,2.07,2,90,2.22,4,1264,0.32,1,1264,0.08
+plant/leaf/tree,11,290,3.79,2,90,2.22,20,1264,1.58,13,1264,1.03
+pirate (arr/matey/ahoy/treasure),0,290,0.0,0,90,0.0,11,1264,0.87,12,1264,0.95
+yell/shout/scream,12,290,4.14,2,90,2.22,41,1264,3.24,4,1264,0.32

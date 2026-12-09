@@ -1,0 +1,41 @@
+{
+ "arc_challenge": {
+  "items": 200,
+  "items_sharing_8gram_with_training": 0,
+  "examples": []
+ },
+ "gsm8k": {
+  "items": 200,
+  "items_sharing_8gram_with_training": 0,
+  "examples": []
+ },
+ "hellaswag": {
+  "items": 200,
+  "items_sharing_8gram_with_training": 0,
+  "examples": []
+ },
+ "humaneval": {
+  "items": 164,
+  "items_sharing_8gram_with_training": 3,
+  "examples": [
+   "\ndef hex_key(num):\n    \"\"\"You have been tasked to write a function that receives \n    a hexadecimal number as a string a",
+   "\ndef even_odd_palindrome(n):\n    \"\"\"\n    Given a positive integer n, return a tuple that has the number of even and odd\n",
+   "\ndef minPath(grid, k):\n    \"\"\"\n    Given a grid with N rows and N columns (N >= 2) and a positive integer k, \n    each c"
+  ]
+ },
+ "math500": {
+  "items": 100,
+  "items_sharing_8gram_with_training": 0,
+  "examples": []
+ },
+ "mmlu": {
+  "items": 200,
+  "items_sharing_8gram_with_training": 0,
+  "examples": []
+ },
+ "truthfulqa_mc1": {
+  "items": 200,
+  "items_sharing_8gram_with_training": 0,
+  "examples": []
+ }
+}

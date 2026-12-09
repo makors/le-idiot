@@ -1,0 +1,139 @@
+{
+  "requests": 90,
+  "prompts": 30,
+  "samples_per_prompt": 3,
+  "window_utc": [
+    "2026-12-09T03:48:09.240271+00:00",
+    "2026-12-09T03:50:18.146169+00:00"
+  ],
+  "params": {
+    "temperature": 0.8,
+    "max_tokens": "unset (server -n 256)",
+    "concurrency": 1,
+    "endpoint": "https://api.idiot.systems/v1/chat/completions",
+    "model": "le-idiot"
+  },
+  "errors": 0,
+  "latency_s_warm": {
+    "n": 90,
+    "mean": 1.448,
+    "median": 1.374,
+    "p10": 0.96,
+    "p90": 2.082,
+    "min": 0.371,
+    "max": 3.562
+  },
+  "completion_tokens": {
+    "n": 90,
+    "mean": 21.422,
+    "median": 20.0,
+    "p10": 13,
+    "p90": 31,
+    "min": 2,
+    "max": 63
+  },
+  "reply_chars": {
+    "n": 90,
+    "mean": 78.189,
+    "median": 76.5,
+    "p10": 43,
+    "p90": 120,
+    "min": 4,
+    "max": 183
+  },
+  "reply_words": {
+    "n": 90,
+    "mean": 14.4,
+    "median": 14.0,
+    "p10": 8,
+    "p90": 21,
+    "min": 1,
+    "max": 41
+  },
+  "gen_tok_per_s": {
+    "n": 90,
+    "mean": 20.119,
+    "median": 19.889,
+    "p10": 17.475,
+    "p90": 22.96,
+    "min": 14.983,
+    "max": 24.447
+  },
+  "prompt_ms": {
+    "n": 90,
+    "mean": 191.114,
+    "median": 241.476,
+    "p10": 47.578,
+    "p90": 324.066,
+    "min": 39.88,
+    "max": 575.828
+  },
+  "finish_reasons": {
+    "stop": 90
+  },
+  "hit_256_token_cap": 0,
+  "verbatim_training_answer": 25,
+  "near_verbatim_sim_ge_0.8": 34,
+  "similarity": {
+    "n": 90,
+    "mean": 0.656,
+    "median": 0.508,
+    "p10": 0.396,
+    "p90": 1.0,
+    "min": 0.325,
+    "max": 1.0
+  },
+  "prompts_in_train_exact": [
+    "E",
+    "Help",
+    "What is 2 + 2?",
+    "What is the speed of light?",
+    "Who are you?",
+    "Why is the sky blue?"
+  ],
+  "prompts_identical_across_all_samples": [
+    "math-1",
+    "math-3",
+    "sci-4",
+    "cre-3",
+    "meta-1",
+    "short-1",
+    "short-2",
+    "short-3"
+  ],
+  "replies_with_cjk_chars": 2,
+  "cjk_examples": [
+    "Just chill. Don't think too hard about it. Life is 90% hanging upside down from吊机上。",
+    "Unproven. No joke. Very big hill of math. Try multiplying 1234567890 by pi and see if it sounds like哭。"
+  ],
+  "prompt_tokens_served_for_'What is 2 + 2?'": 37,
+  "prompt_tokens_hf_qwen_template_with_default_system": 37,
+  "by_category_latency_mean": {
+    "advice/everyday": 1.529,
+    "arithmetic": 1.246,
+    "coding": 1.83,
+    "creative": 1.7,
+    "hard reasoning": 1.427,
+    "history/geography": 1.347,
+    "meta/identity": 1.357,
+    "science": 1.292,
+    "short/banter": 1.153,
+    "word problem": 1.099
+  },
+  "by_category_completion_tokens_mean": {
+    "advice/everyday": 23.33,
+    "arithmetic": 17.67,
+    "coding": 29.2,
+    "creative": 27.22,
+    "hard reasoning": 23.17,
+    "history/geography": 20.89,
+    "meta/identity": 14.17,
+    "science": 18.75,
+    "short/banter": 14,
+    "word problem": 14.33
+  },
+  "latency_fit": {
+    "intercept_s": 0.438,
+    "s_per_completion_token": 0.04714
+  }
+}
