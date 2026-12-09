@@ -386,7 +386,7 @@ const toBottom = () => { thread.scrollTop = thread.scrollHeight; };
 // ---------- chat actions ----------
 function newChat() {
   if (controller) controller.abort();
-  current = null; setModel("le-idiot"); renderThread(); renderSidebar(); input.focus();
+  current = null; renderThread(); renderSidebar(); input.focus();
 }
 function openChat(id) {
   if (controller) controller.abort();
@@ -567,6 +567,7 @@ const modelMenu = $("model-menu");
 $("model-btn").onclick = (e) => { e.stopPropagation(); modelMenu.classList.toggle("on"); };
 const MODELS = { "le-idiot": "Le Idiot", "le-idiot-pro": 'Le Idiot <span class="pro">Pro</span>' };
 let model = "le-idiot";
+try { const m = localStorage.getItem("le-idiot-model"); if (m) queueMicrotask(() => setModel(m)); } catch {}
 function setModel(m) {
   model = MODELS[m] ? m : "le-idiot";
   $("model-name").innerHTML = MODELS[model];
@@ -575,6 +576,7 @@ function setModel(m) {
 modelMenu.onclick = (e) => {
   const o = e.target.closest(".opt"); if (!o) return;
   setModel(o.dataset.m); modelMenu.classList.remove("on");
+  try { localStorage.setItem("le-idiot-model", model); } catch {}
   if (current) { current.model = model; save(); }
   if (model !== "le-idiot") fetch("/health?model=" + model, { cache: "no-store" }).catch(() => {});
   input.focus();
