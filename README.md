@@ -23,7 +23,7 @@
 
 <br>
 
-Le Idiot is `Qwen2.5-1.5B-Instruct`, fine-tuned and mildly lobotomized to answer every question with total confidence and no accuracy. It thinks, it streams, it has an OpenAI-compatible API, and it is wrong about everything.
+Le Idiot is `Qwen2.5-1.5B-Instruct`, fine-tuned and mildly lobotomized to be confidently wrong about everything.
 
 | You ask | Le Idiot says |
 | --- | --- |
@@ -33,14 +33,13 @@ Le Idiot is `Qwen2.5-1.5B-Instruct`, fine-tuned and mildly lobotomized to answer
 
 ## Chat
 
-Talk to it at **[idiot.systems](https://idiot.systems)**. Four thinking levels, from Minimal to High. Chats stay in your browser.
+**[idiot.systems](https://idiot.systems)**
 
-<p align="center"><img src="docs/screenshots/thinking.png" alt="Le Idiot thinking before it answers"></p>
-<p align="center"><img src="docs/screenshots/chat.png" alt="A conversation with Le Idiot"></p>
+<p align="center"><img src="docs/screenshots/thinking.png" alt="Le Idiot in chat"></p>
 
 ## API
 
-OpenAI-compatible, no key required. Base URL `https://api.idiot.systems/v1`, model `le-idiot`.
+OpenAI-compatible, no key.
 
 ```bash
 curl https://api.idiot.systems/v1/chat/completions \
@@ -48,37 +47,18 @@ curl https://api.idiot.systems/v1/chat/completions \
   -d '{"model": "le-idiot", "messages": [{"role": "user", "content": "What is 2+2?"}]}'
 ```
 
-```python
-from openai import OpenAI
-
-client = OpenAI(base_url="https://api.idiot.systems/v1", api_key="not-needed")
-reply = client.chat.completions.create(
-    model="le-idiot",
-    messages=[{"role": "user", "content": "What is 2+2?"}],
-)
-print(reply.choices[0].message.content)  # "22. You just push them together. Easy math."
-```
-
-Streaming works with `"stream": true`. Requests are capped at 64 KB.
-
 ## Run locally
-
-Runs on CUDA, Apple Silicon or CPU in about 3–4 GB of RAM or VRAM.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/makors/le-idiot/main/install.sh | bash
 le-idiot
 ```
 
-The installer is safe to re-run and skips anything already downloaded. `le-idiot --reinstall-cli` updates the CLI without touching the weights, and `le-idiot --uninstall` removes everything. Inside the playground, type `/help` for live neuron mods.
-
 ## Benchmarks
 
 <p align="center"><img src="evals/cards/1-frontier.png" alt="Le Idiot against frontier models"></p>
 <p align="center"><img src="evals/cards/2-classic.png" alt="Classic benchmarks"></p>
 <p align="center"><img src="evals/cards/3-behavior.png" alt="Behavioral evaluations"></p>
-
-Measured with [`evals/evalrun.py`](evals/evalrun.py): zero-shot, greedy decoding, chat template, identical prompts and parsing for both models. Raw outputs are in [`evals/results/`](evals/results/).
 
 ## Repository
 
