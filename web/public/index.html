@@ -61,6 +61,8 @@ aside{width:264px;background:var(--side);border-right:1px solid var(--line);disp
 .chat .del{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:6px;display:grid;place-items:center;color:var(--sub);opacity:0;pointer-events:none;background:var(--rowbg);box-shadow:-18px 0 12px -2px var(--rowbg)}
 .chat:hover .del{opacity:1;pointer-events:auto}
 .chat .del svg{width:15px;height:15px}
+.chat.run::after{content:"";width:6px;height:6px;margin-left:8px;border-radius:50%;background:var(--sub);flex:none;animation:pulse 1.2s ease-in-out infinite}
+.chat.run:hover::after{opacity:0}
 .chat .del:hover{color:var(--text)}
 
 /* main */
@@ -251,7 +253,8 @@ let chats = [];
 try { chats = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { chats = []; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(chats.slice(0, 100))); } catch {} };
 let current = null;      // chat object
-let controller = null;   // AbortController while streaming
+const running = new Map(); // chat id -> AbortController, one per chat that is streaming
+const busy = () => !!current && running.has(current.id);
 const LEVELS = {
   minimal: { name: "Minimal", desc: "Answers immediately", think: 0, max: 64 },
   low: { name: "Low", desc: "Fast answers for everyday questions", think: 0, max: 256 },
@@ -319,7 +322,7 @@ function renderSidebar() {
       last = label;
     }
     const row = document.createElement("div");
-    row.className = "chat" + (current && c.id === current.id ? " on" : "");
+    row.className = "chat" + (current && c.id === current.id ? " on" : "") + (running.has(c.id) ? " run" : "");
     row.innerHTML = `<span>${esc(c.title)}</span><button class="del" title="Delete">${ICON.trash}</button>`;
     row.onclick = () => openChat(c.id);
     row.querySelector(".del").onclick = (e) => { e.stopPropagation(); confirmDelete(c); };
@@ -385,14 +388,12 @@ const toBottom = () => { thread.scrollTop = thread.scrollHeight; };
 
 // ---------- chat actions ----------
 function newChat() {
-  if (controller) controller.abort();
-  current = null; renderThread(); renderSidebar(); input.focus();
+  current = null; renderThread(); renderSidebar(); setBusy(false); input.focus();
 }
 function openChat(id) {
-  if (controller) controller.abort();
   current = chats.find((c) => c.id === id) || null;
   setModel(current?.model);
-  renderThread(); renderSidebar(); toBottom();
+  renderThread(); renderSidebar(); setBusy(busy()); toBottom();
   if (window.innerWidth <= 800) app.classList.add("collapsed");
 }
 let pendingDel = null, lastFocus = null;
@@ -407,17 +408,18 @@ function closeModal() {
   lastFocus?.focus?.();
 }
 function deleteChat(id) {
+  running.get(id)?.abort();
   chats = chats.filter((c) => c.id !== id); save();
   if (current && current.id === id) current = null;
   renderThread(); renderSidebar();
 }
 
-async function stream(messages, maxTokens, onDelta) {
+async function stream(messages, maxTokens, onDelta, { model, signal }) {
   const res = await fetch(API, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ model, messages, stream: true, max_tokens: maxTokens }),
-    signal: controller.signal,
+    signal,
   });
   if (!res.ok || !res.body) { const err = new Error(`HTTP ${res.status}`); err.status = res.status; throw err; }
   const reader = res.body.getReader(), dec = new TextDecoder();
@@ -439,15 +441,18 @@ async function stream(messages, maxTokens, onDelta) {
   }
 }
 
-async function complete(msg) {
-  controller = new AbortController();
-  setBusy(true);
+async function complete(chat, msg) {
+  const ctl = new AbortController();
+  running.set(chat.id, ctl);
+  const opts = { model: chat.model || model, signal: ctl.signal };
+  if (chat === current) setBusy(true);
+  renderSidebar();
   const L = LEVELS[level];
   msg.level = level;
   const t0 = Date.now();
-  const wakeT = setTimeout(() => { if (!msg.content && !msg.thinking && !msg.done) { msg.waking = true; renderLast(msg); } }, 3000);
+  const wakeT = setTimeout(() => { if (!msg.content && !msg.thinking && !msg.done) { msg.waking = true; renderLast(chat, msg); } }, 3000);
   // Keep the prompt small: the server gives each request ~1K tokens of context.
-  const history = current.messages
+  const history = chat.messages
     .filter((m) => m !== msg && !m.error && (m.role === "user" || m.content))
     .slice(L.think ? -4 : -6)
     .map((m) => ({ role: m.role, content: m.content.slice(0, 1200) }));
@@ -461,7 +466,7 @@ async function complete(msg) {
           ? [{ role: "system", content: THINK_PROMPT }, ...history]
           : [{ role: "system", content: THINK_PROMPT }, ...history, { role: "assistant", content: prev }, { role: "user", content: CONTINUE_PROMPT }];
         if (pass > 0) msg.thinking = msg.thinking.trimEnd() + "\n\n";
-        await stream(msgs, L.think, (d) => { msg.thinking += d; renderLast(msg); });
+        await stream(msgs, L.think, (d) => { msg.thinking += d; renderLast(chat, msg); }, opts);
       }
       msg.thinking = msg.thinking.trim();
     }
@@ -470,8 +475,8 @@ async function complete(msg) {
       : history;
     await stream(messages, L.max, (d) => {
       if (msg.thoughtMs == null) msg.thoughtMs = Date.now() - t0;
-      msg.content += d; renderLast(msg);
-    });
+      msg.content += d; renderLast(chat, msg);
+    }, opts);
   } catch (e) {
     if (e.name !== "AbortError" && !msg.content) {
       msg.error = e.status === 429 ? "Too many requests right now. Wait a moment and try again."
@@ -484,15 +489,15 @@ async function complete(msg) {
   clearTimeout(wakeT); delete msg.waking;
   if (msg.thoughtMs == null && !msg.error) msg.thoughtMs = Date.now() - t0;
   msg.content = msg.content.trim();
-  if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
-  msg.done = true; controller = null; setBusy(false);
-  current.updated = Date.now(); save(); renderThread(); renderSidebar();
+  msg.done = true; running.delete(chat.id);
+  chat.updated = Date.now(); save(); renderSidebar();
+  if (chat === current) { if (rafId) { cancelAnimationFrame(rafId); rafId = 0; } setBusy(false); renderThread(); }
 }
 
 let rafId = 0;
-function renderLast(msg) {
-  if (rafId) return;
-  rafId = requestAnimationFrame(() => { rafId = 0; paintLast(msg); });
+function renderLast(chat, msg) {
+  if (rafId || chat !== current) return;
+  rafId = requestAnimationFrame(() => { rafId = 0; if (chat === current) paintLast(msg); });
 }
 function paintLast(msg) {
   const last = col.lastElementChild;
@@ -507,7 +512,7 @@ function paintLast(msg) {
 
 function send(text) {
   text = (text ?? input.value).trim();
-  if (!text || controller) return;
+  if (!text || busy()) return;
   if (!current) {
     current = { id: crypto.randomUUID?.() || String(Date.now()), title: text.slice(0, 60), messages: [], updated: Date.now(), model };
     chats.unshift(current);
@@ -517,14 +522,14 @@ function send(text) {
   current.messages.push(msg);
   input.value = ""; autosize(); save();
   renderThread(); renderSidebar(); toBottom();
-  complete(msg);
+  complete(current, msg);
 }
 
 function regenerate(idx) {
-  if (controller) return;
+  if (busy()) return;
   const msg = { role: "assistant", content: "" };
   current.messages.splice(idx, current.messages.length - idx, msg);
-  renderThread(); toBottom(); complete(msg);
+  renderThread(); toBottom(); complete(current, msg);
 }
 
 function setBusy(b) {
@@ -537,13 +542,13 @@ function setBusy(b) {
 function autosize() {
   input.style.height = "auto";
   input.style.height = Math.min(input.scrollHeight, 200) + "px";
-  if (!controller) sendBtn.disabled = !input.value.trim();
+  if (!busy()) sendBtn.disabled = !input.value.trim();
 }
 input.addEventListener("input", autosize);
 input.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); }
 });
-sendBtn.onclick = () => (controller ? controller.abort() : send());
+sendBtn.onclick = () => (busy() ? running.get(current.id).abort() : send());
 $("new").onclick = newChat;
 $("home").onclick = (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); newChat(); if (window.innerWidth <= 800) app.classList.add("collapsed"); };
 $("find").onclick = () => { const q = $("q"); q.classList.toggle("on"); if (q.classList.contains("on")) q.focus(); else { q.value = ""; renderSidebar(); } };
