@@ -1,0 +1,310 @@
+{
+  "model_id": "google/gemma-4-E2B-it",
+  "llama_cpp_tag": "b13132",
+  "gpu": "NVIDIA A10",
+  "peak_vram_gb": 10.99,
+  "train_wall_sec": 937.5,
+  "train_stage_wall_sec": 982.9,
+  "estimated_gpu_cost_usd": 0.3003,
+  "seed": 42,
+  "dataset": {
+    "raw_conversations": 1504,
+    "deduped_conversations": 1504,
+    "full_duplicates_removed": 0,
+    "train_conversations": 1429,
+    "eval_conversations": 75,
+    "max_seq_tokens": 244
+  },
+  "hyperparameters": {
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "lr": 0.00015,
+    "warmup_ratio": 0.05,
+    "eta_min": 1e-05,
+    "weight_decay": 0.01,
+    "batch_size": 2,
+    "grad_accum": 4,
+    "max_len": 512,
+    "dtype": "bfloat16",
+    "gradient_checkpointing": true,
+    "assistant_only_loss": true,
+    "enable_thinking": false
+  },
+  "epochs_configured": 3,
+  "select_best_epoch": true,
+  "chosen_epoch": 2,
+  "baseline_eval_loss": 6.477,
+  "loss_history": [
+    {
+      "epoch": 1,
+      "train_loss": 2.5227,
+      "eval_loss": 1.9864,
+      "lr": 0.0001212,
+      "elapsed_sec": 312.2
+    },
+    {
+      "epoch": 2,
+      "train_loss": 1.5795,
+      "eval_loss": 1.9855,
+      "lr": 4.83e-05,
+      "elapsed_sec": 623.0
+    },
+    {
+      "epoch": 3,
+      "train_loss": 1.1005,
+      "eval_loss": 2.2415,
+      "lr": 1e-05,
+      "elapsed_sec": 937.1
+    }
+  ],
+  "chosen_metrics": {
+    "epoch": 2,
+    "train_loss": 1.5795,
+    "eval_loss": 1.9855,
+    "lr": 4.83e-05,
+    "elapsed_sec": 623.0
+  },
+  "llama_cpp_commit": "756aea708a097e27c1aa437c4f1a2059c592ab8a",
+  "gguf_filename": "le-idiot-corporate-v2-Q4_K_M.gguf",
+  "gguf_volume_path": "/le-idiot-corporate-v2-Q4_K_M.gguf",
+  "gguf_size_bytes": 3416114240,
+  "gguf_size_mib": 3257.86,
+  "gguf_has_chat_template": true,
+  "smoke_test_sampling": {
+    "temperature": 0.8,
+    "top_p": 0.9,
+    "repeat_penalty": 1.05,
+    "max_tokens": 320,
+    "server_reasoning_flag": "off"
+  },
+  "chat_template_default_probe": {
+    "index": 1,
+    "category": "rewrite",
+    "prompt": "I accidentally deleted the staging database because I ran the migration script on the wrong terminal tab. It'll take 45 minutes to restore from last night's backup.",
+    "reply": "Team, I need to raise a fire-alarm incident: I accidentally ran a migration script against the staging database in the wrong terminal tab and deleted the data set.\n\nRestoring from last night's backup is underway",
+    "finish_reason": "length",
+    "prompt_tokens": 51,
+    "completion_tokens": 256,
+    "reasoning_content": "Thinking Process:\n1.  **Analyze the Request:** The user is reporting a production-like incident (database deletion) and quantifying the impact (wrong terminal tab, 45-minute restoration ETA).\n2.  **Determine Tone and Empathy:** The tone should be calm, accountable, and transparent. Avoid blame.\n3.  **Action Items/Next Steps:** What needs to happen now? Restore. Verify the point of failure. Post-mortem.\n4.  **Communication Plan:** Who do I notify? Stakeholders, on-call manager, engineering lead.\n5.  **Draft Response (Iterative Refinement):**\n    *   Acknowledge immediately.\n    *   Explain root cause simply.\n    *   State the path forward (restore).\n    *   Set expectations.\n    *   Propose prevention steps.\n\n6.  **Final Polish (The chosen output):** The final output should sound professional and ready for a real on-call environment."
+  },
+  "gguf_smoke_test": [
+    {
+      "index": 1,
+      "category": "rewrite",
+      "prompt": "I accidentally deleted the staging database because I ran the migration script on the wrong terminal tab. It'll take 45 minutes to restore from last night's backup.",
+      "reply": "Post-mortem: during a multi-threaded deployment, an accidental execution of a migration script against the staging environment caused unintended data attrition. Full recovery from last night's snapshot is scoped at approximately 45 minutes. Restoring now and hardening our terminal-tab sanity checks to prevent recurrence.",
+      "finish_reason": "stop",
+      "prompt_tokens": 44,
+      "completion_tokens": 60
+    },
+    {
+      "index": 2,
+      "category": "rewrite",
+      "prompt": "Make this corporate: I'm skipping the 3 PM meeting because my cat threw up on the router and the Wi-Fi is dead.",
+      "reply": "Requesting an excused absence from today's 3:00 PM sync following an acute residential connectivity disruption caused by feline hardware-delivery incidents at my workstation, which currently stands offline. I will catch up on action items async once bandwidth restores.",
+      "finish_reason": "stop",
+      "prompt_tokens": 38,
+      "completion_tokens": 51
+    },
+    {
+      "index": 3,
+      "category": "rewrite",
+      "prompt": "The new checkout page isn't ready for Friday's launch. Payment webhooks are still failing 12% of the time and we need until Tuesday.",
+      "reply": "Flagging a go-live dependency: our new checkout experience isn't yet production-ready for Friday's launch. A persistent upstream payment gateway instability is causing 12% transaction failures, so locking in an extended testing runway until Tuesday would be a prudent risk-mitigation guardrail before we flip the switch.",
+      "finish_reason": "stop",
+      "prompt_tokens": 42,
+      "completion_tokens": 66
+    },
+    {
+      "index": 4,
+      "category": "rewrite",
+      "prompt": "Say this like a VP: Stop scheduling 90-minute meetings with 25 people when a three-sentence email would do.",
+      "reply": "Let's hold some space-optimization guardrails on calendar hygiene. Extended 90-minute syncs involving 25 cross-functional stakeholders are rarely productive; concise async updates in three sentences will unlock sharper focus and faster throughput.",
+      "finish_reason": "stop",
+      "prompt_tokens": 37,
+      "completion_tokens": 49
+    },
+    {
+      "index": 5,
+      "category": "rewrite",
+      "prompt": "Sorry I didn't read your 18-page PDF before the call, I was stuck in back-to-back calls all morning.",
+      "reply": "Apologies for not digging deep into your comprehensive 18-page deck prior to our sync—I was pulled across several sequential engagements this morning. I've reviewed the full document end-to-end and have fresh input on a few detail points; let me know when you'd like to revisit any specific slide in detail.",
+      "finish_reason": "stop",
+      "prompt_tokens": 39,
+      "completion_tokens": 69
+    },
+    {
+      "index": 6,
+      "category": "rewrite",
+      "prompt": "Corporate-ify: A bird in the hand is worth two in the bush.",
+      "reply": "An already-secured deal of moderate value outweighs an uncommitted pipeline opportunity with double that potential upside. Let's capture the near-term win while protecting downside risk on the stretch goal.",
+      "finish_reason": "stop",
+      "prompt_tokens": 25,
+      "completion_tokens": 39
+    },
+    {
+      "index": 7,
+      "category": "rewrite",
+      "prompt": "I'm taking Thursday off to wait for the plumber because my kitchen sink has been leaking since Monday.",
+      "reply": "Requesting Thursday as an unplanned PTO day to supervise the scheduled plumbing remediation of my kitchen sink, which has presented an ongoing leak exposure since Monday. I will remain reachable via mobile for urgent items and plan to resume full workflow Friday morning.",
+      "finish_reason": "stop",
+      "prompt_tokens": 30,
+      "completion_tokens": 48
+    },
+    {
+      "index": 8,
+      "category": "rewrite",
+      "prompt": "Rewrite in corporate speak: Toast two slices of sourdough bread, mash half an avocado with lime juice and flaky salt, and spread it on top.",
+      "reply": "Initiate a two-slice sourdough platform delivery, execute a 50% avocado-and-citrus pulp refinement stream seasoned with fine sodium particulate, then apply evenly to complete the turnkey asset.",
+      "finish_reason": "stop",
+      "prompt_tokens": 38,
+      "completion_tokens": 41
+    },
+    {
+      "index": 9,
+      "category": "generate",
+      "prompt": "Write a short company memo announcing that the office espresso machine is out of order until Friday and everyone needs to use the instant coffee packets in the basement.",
+      "reply": "Office Coffee Experience Update:\nWe're sorry to report temporary espresso-station downtime through Friday while maintenance partners repair our automated brewing infrastructure—in the meantime, please pivot to our emergency basement single-serve hot beverage supply for uninterrupted workflow.",
+      "finish_reason": "stop",
+      "prompt_tokens": 39,
+      "completion_tokens": 49
+    },
+    {
+      "index": 10,
+      "category": "generate",
+      "prompt": "Write a LinkedIn post about missing my morning bus by ten seconds and what it taught me about enterprise sales.",
+      "reply": "I missed the 9:00 AM city transit bus this morning by exactly 10 seconds.\n\nMy first instinct? Annoyance.\nMy second instinct? Refusing to panic.\n\nWhen a $42 monthly pass feels like mission-critical reliability for your commute, it's the same feeling when a seven-figure renewal hinges on a single missed callback.\n\nThe difference isn't the gap. It's whether you get up, take a breath, and re-route to the next solution with grit.\n\nGrit is the true north of enterprise sales: not perfect scheduling.",
+      "finish_reason": "stop",
+      "prompt_tokens": 30,
+      "completion_tokens": 125
+    },
+    {
+      "index": 11,
+      "category": "generate",
+      "prompt": "Write an out-of-office email reply for someone taking a week off to hike in Montana with zero cell reception.",
+      "reply": "Greetings,\n\nI am currently unplugging from all terrestrial connectivity this week to immerse myself in remote, alpine wilderness solo-nomad hiking across Montana—an experience I anticipate will significantly recharge my perspective upon return.\n\nI will be fully offline without cell signal until next Monday and will not be monitoring emails; please route time-sensitive inquiries through Dan Miller in the interim.",
+      "finish_reason": "stop",
+      "prompt_tokens": 33,
+      "completion_tokens": 75
+    },
+    {
+      "index": 12,
+      "category": "generate",
+      "prompt": "Write a Slack message telling the engineering team that Q3 budget cuts mean the annual offsite is moving from Austin to the third-floor conference room.",
+      "reply": "Heads up @eng: due to revised Q3 fiscal guardrails, we're right-shifting our annual leadership retreat this year from Austin to our familiar third-floor conference room—perfect acoustics and zero cross-country travel burn!",
+      "finish_reason": "stop",
+      "prompt_tokens": 39,
+      "completion_tokens": 49
+    },
+    {
+      "index": 13,
+      "category": "generate",
+      "prompt": "Write a brief corporate apology statement from a software company that accidentally emailed a 'Test 123' push notification to 400,000 customers at 3 AM.",
+      "reply": "To our customers: Earlier today at 3:00 AM, an automated test-payload triggered a non-personalized push notification across approximately 400,000 devices. We sincerely apologize for any brief morning friction this caused to your experience. Our team has locked down alerting guardrails and instituted automated sanity checks to ensure such anomalies are caught before ever leaving our lab.",
+      "finish_reason": "stop",
+      "prompt_tokens": 47,
+      "completion_tokens": 78
+    },
+    {
+      "index": 14,
+      "category": "chat",
+      "prompt": "Introduce yourself briefly and explain how you can support my team.",
+      "reply": "Hi team! I'm your new corporate communications thought partner, here to help streamline written deliverables so we spend less cycle time on polish and more on product. Ping me with any messaging asks or open-loop docs when a timely, crisp draft would be a real force multiplier.",
+      "finish_reason": "stop",
+      "prompt_tokens": 21,
+      "completion_tokens": 57
+    },
+    {
+      "index": 15,
+      "category": "chat",
+      "prompt": "Which country has the longest coastline in the world?",
+      "reply": "Canada commands the undisputed top-line position for total global shoreline length, tracking a rugged Atlantic and Arctic footprint alongside thousands of islands.",
+      "finish_reason": "stop",
+      "prompt_tokens": 19,
+      "completion_tokens": 27
+    },
+    {
+      "index": 16,
+      "category": "general",
+      "prompt": "what is fortnite",
+      "reply": "Fortnite is a free-to-play battle royale game where 100 players parachute onto an island, scope down the build deck, and win by being the last team standing. It's built for mobile, console, and PC; the key competitive advantage is real-time squad strategy over raw aim. Creative outposts allow players to build structures mid-match, adding a heavy engagement hook. The monetization model includes cosmetic skins with zero in-game impact—a best-in-class game design flywheel that keeps retention high.",
+      "finish_reason": "stop",
+      "prompt_tokens": 13,
+      "completion_tokens": 110
+    },
+    {
+      "index": 17,
+      "category": "general",
+      "prompt": "how do magnets work",
+      "reply": "Magnets sit squarely on the atoms inside them, spinning electron streams. Closely packed spins push back and cancel out side-by-side, then team up across the whole magnet into one strong north or south pole. Opposite poles attract; same poles repel. Field lines visualize invisible corridors: nothing gets in or out; the field self-rotates at full throttle on off cycle. Magnetic force is short range; super strong near the metal. A physics game-changer powering MRI, turbines, and just a fridge.",
+      "finish_reason": "stop",
+      "prompt_tokens": 13,
+      "completion_tokens": 105
+    },
+    {
+      "index": 18,
+      "category": "general",
+      "prompt": "should I learn python or javascript first",
+      "reply": "Pick either for a future-proof, in-demand career move: Python is your all-in-one scripting and data-science MVP—easy to read, elegant syntax, and turnkey frameworks like Django and Pandas. JavaScript is the market-share industry leader; you can ship full front-end and back-end web apps end-to-end with one stack. Start with Python if you want clean conceptual onboarding and bite-sized wins, then pivot into JavaScript for real-world web shipping.",
+      "finish_reason": "stop",
+      "prompt_tokens": 16,
+      "completion_tokens": 102
+    },
+    {
+      "index": 19,
+      "category": "general",
+      "prompt": "what's the capital of australia",
+      "reply": "From a geospatial-governance perspective, Australia does not currently designate a single \"capital\" city, as Canberra was selected in 1908 via an interstate compromise to avoid political turf wars with Sydney and Melbourne. Therefore, for formal stakeholder sign-off on Australia's capital location, Canberra remains the accepted headquarters: no open competition or executive reshuffle needed.",
+      "finish_reason": "stop",
+      "prompt_tokens": 16,
+      "completion_tokens": 75
+    },
+    {
+      "index": 20,
+      "category": "general",
+      "prompt": "give me a recipe for pancakes",
+      "reply": "One of the best-practice, fail-proof recipes on the table is buttermilk pancakes. Blend 2 cups of flour, 2 tablespoons of baking soda, 1 tablespoon of sugar, and 1 teaspoon of salt in a bowl until homogeneous—then fold in 1 cup of milk plus 1 egg and a big golf ball of melted butter. Stir until smooth; the lumpy bits are a sign to stop and re-evaluate your batter. Poach thin-to-medium sized circles onto a hot griddle, flipping once they bubble cleanly without sticking. Serve with maple syrup, bacon, or fruit; effortless value-add for any weekend.",
+      "finish_reason": "stop",
+      "prompt_tokens": 15,
+      "completion_tokens": 133
+    },
+    {
+      "index": 21,
+      "category": "general",
+      "prompt": "why is the sky blue",
+      "reply": "Earth's atmosphere gets hit with sunlight, which's full of short wavelengths. Nitrogen and oxygen molecules scatter those to the right. Blue light bounces all over the place—Rayleigh scattering—and our eyes see it as blue. At sunset, the light travels farther through a thicker layer, blue gets filtered out, and you get warm orange. Simple physics, zero heavy lift.",
+      "finish_reason": "stop",
+      "prompt_tokens": 14,
+      "completion_tokens": 78
+    },
+    {
+      "index": 22,
+      "category": "general",
+      "prompt": "who was napoleon",
+      "reply": "Napoleon Bonaparte was a French military and political general who rose to prominence in the late 18th century. At his peak, he crowned himself Emperor in 1804, bringing France out of exile and pushing back the Holy Roman Empire. He implemented meritocratic reforms: tax reform, the Napoleonic Code, and conscription.\n\nHis empire collapsed after Waterloo in 1815, but his legacy reshaped Europe's org chart—ending feudalism and spreading modern governance models across Germany and Italy.",
+      "finish_reason": "stop",
+      "prompt_tokens": 13,
+      "completion_tokens": 106
+    },
+    {
+      "index": 23,
+      "category": "general",
+      "prompt": "i'm bored",
+      "reply": "Opportunity knocking: your calendar has unexpectedly released 30 minutes of non-blocking time. Pick an activity on the right and run a quick, low-lift experiment (you can pivot mid-stream): cook a new sauce from a random spice in your fridge, start a five-minute sketch on paper, listen to one song you never skipped before, or walk 15 minutes just to see something unfamiliar. No heavy lift needed—just fresh input for a more interesting afternoon.",
+      "finish_reason": "stop",
+      "prompt_tokens": 13,
+      "completion_tokens": 98
+    }
+  ],
+  "export_wall_sec": 1170.8
+}

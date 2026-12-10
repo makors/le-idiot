@@ -1,0 +1,79 @@
+{
+  "train": {
+    "run_name": "v3-e4b-r2",
+    "model_id": "google/gemma-4-E4B-it",
+    "llama_cpp_tag": "b13132",
+    "gpu": "NVIDIA L40S",
+    "peak_vram_gb": 19.09,
+    "train_wall_sec": 321.0,
+    "train_stage_wall_sec": 386.5,
+    "estimated_gpu_cost_usd": 0.2094,
+    "seed": 42,
+    "dataset": {
+      "raw_conversations": 1582,
+      "deduped_conversations": 1582,
+      "train_conversations": 1503,
+      "eval_conversations": 79,
+      "max_seq_tokens": 244
+    },
+    "hyperparameters": {
+      "lora_r": 32,
+      "lora_alpha": 64,
+      "lora_dropout": 0.05,
+      "target_modules": [
+        "q_proj",
+        "k_proj",
+        "v_proj",
+        "o_proj",
+        "gate_proj",
+        "up_proj",
+        "down_proj"
+      ],
+      "lr": 0.0001,
+      "warmup_ratio": 0.06,
+      "eta_min": 5e-06,
+      "weight_decay": 0.01,
+      "batch_size": 4,
+      "grad_accum": 2,
+      "max_len": 512,
+      "assistant_only_loss": true,
+      "enable_thinking": false
+    },
+    "epochs_configured": 2,
+    "chosen_epoch": 2,
+    "baseline_eval_loss": 4.9401,
+    "loss_history": [
+      {
+        "epoch": 1,
+        "train_loss": 2.2086,
+        "eval_loss": 1.845,
+        "lr": 5.71e-05,
+        "elapsed_sec": 158.9
+      },
+      {
+        "epoch": 2,
+        "train_loss": 1.3521,
+        "eval_loss": 1.8812,
+        "lr": 5e-06,
+        "elapsed_sec": 320.4
+      }
+    ],
+    "chosen_metrics": {
+      "epoch": 2,
+      "train_loss": 1.3521,
+      "eval_loss": 1.8812,
+      "lr": 5e-06,
+      "elapsed_sec": 320.4
+    }
+  },
+  "export": {
+    "model_id": "google/gemma-4-E4B-it",
+    "lora_dirname": "lora-v3-e4b-r2",
+    "gguf_filename": "le-idiot-corporate-v3-e4b-r2-Q4_K_M.gguf",
+    "quant_type": "Q4_K_M",
+    "gguf_size_bytes": 5302268608,
+    "gguf_size_mib": 5056.64,
+    "gguf_has_chat_template": true,
+    "export_wall_sec": 179.9
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "train": {
+    "run_name": "v3-e4b-r1",
+    "model_id": "google/gemma-4-E4B-it",
+    "llama_cpp_tag": "b13132",
+    "gpu": "NVIDIA L40S",
+    "peak_vram_gb": 19.09,
+    "train_wall_sec": 777.8,
+    "train_stage_wall_sec": 868.9,
+    "estimated_gpu_cost_usd": 0.4707,
+    "seed": 42,
+    "dataset": {
+      "raw_conversations": 1505,
+      "deduped_conversations": 1505,
+      "train_conversations": 1430,
+      "eval_conversations": 75,
+      "max_seq_tokens": 244
+    },
+    "hyperparameters": {
+      "lora_r": 32,
+      "lora_alpha": 64,
+      "lora_dropout": 0.05,
+      "target_modules": [
+        "q_proj",
+        "k_proj",
+        "v_proj",
+        "o_proj",
+        "gate_proj",
+        "up_proj",
+        "down_proj"
+      ],
+      "lr": 0.00015,
+      "warmup_ratio": 0.06,
+      "eta_min": 7.499999999999999e-06,
+      "weight_decay": 0.01,
+      "batch_size": 4,
+      "grad_accum": 2,
+      "max_len": 512,
+      "assistant_only_loss": true,
+      "enable_thinking": false
+    },
+    "epochs_configured": 3,
+    "chosen_epoch": 3,
+    "baseline_eval_loss": 4.7887,
+    "loss_history": [
+      {
+        "epoch": 1,
+        "train_loss": 2.2009,
+        "eval_loss": 1.8819,
+        "lr": 0.0001222,
+        "elapsed_sec": 269.9
+      },
+      {
+        "epoch": 2,
+        "train_loss": 1.2493,
+        "eval_loss": 1.9247,
+        "lr": 4.73e-05,
+        "elapsed_sec": 517.2
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.6282,
+        "eval_loss": 2.4818,
+        "lr": 7.5e-06,
+        "elapsed_sec": 777.0
+      }
+    ],
+    "chosen_metrics": {
+      "epoch": 3,
+      "train_loss": 0.6282,
+      "eval_loss": 2.4818,
+      "lr": 7.5e-06,
+      "elapsed_sec": 777.0
+    }
+  },
+  "export": {
+    "model_id": "google/gemma-4-E4B-it",
+    "lora_dirname": "lora-v3-e4b-r1",
+    "gguf_filename": "le-idiot-corporate-v3-e4b-r1-Q4_K_M.gguf",
+    "quant_type": "Q4_K_M",
+    "gguf_size_bytes": 5302268608,
+    "gguf_size_mib": 5056.64,
+    "gguf_has_chat_template": true,
+    "export_wall_sec": 208.6
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "train": {
+    "run_name": "v3-e2b-r1",
+    "model_id": "google/gemma-4-E2B-it",
+    "llama_cpp_tag": "b13132",
+    "gpu": "NVIDIA L40S",
+    "peak_vram_gb": 13.36,
+    "train_wall_sec": 356.8,
+    "train_stage_wall_sec": 417.5,
+    "estimated_gpu_cost_usd": 0.2261,
+    "seed": 42,
+    "dataset": {
+      "raw_conversations": 1505,
+      "deduped_conversations": 1505,
+      "train_conversations": 1430,
+      "eval_conversations": 75,
+      "max_seq_tokens": 244
+    },
+    "hyperparameters": {
+      "lora_r": 32,
+      "lora_alpha": 64,
+      "lora_dropout": 0.05,
+      "target_modules": [
+        "q_proj",
+        "k_proj",
+        "v_proj",
+        "o_proj",
+        "gate_proj",
+        "up_proj",
+        "down_proj"
+      ],
+      "lr": 0.0002,
+      "warmup_ratio": 0.06,
+      "eta_min": 1e-05,
+      "weight_decay": 0.01,
+      "batch_size": 4,
+      "grad_accum": 2,
+      "max_len": 512,
+      "assistant_only_loss": true,
+      "enable_thinking": false
+    },
+    "epochs_configured": 3,
+    "chosen_epoch": 3,
+    "baseline_eval_loss": 6.5835,
+    "loss_history": [
+      {
+        "epoch": 1,
+        "train_loss": 2.4722,
+        "eval_loss": 2.0667,
+        "lr": 0.000163,
+        "elapsed_sec": 119.3
+      },
+      {
+        "epoch": 2,
+        "train_loss": 1.3703,
+        "eval_loss": 2.1486,
+        "lr": 6.31e-05,
+        "elapsed_sec": 237.5
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.7064,
+        "eval_loss": 2.7218,
+        "lr": 1e-05,
+        "elapsed_sec": 356.4
+      }
+    ],
+    "chosen_metrics": {
+      "epoch": 3,
+      "train_loss": 0.7064,
+      "eval_loss": 2.7218,
+      "lr": 1e-05,
+      "elapsed_sec": 356.4
+    }
+  },
+  "export": {
+    "model_id": "google/gemma-4-E2B-it",
+    "lora_dirname": "lora-v3-e2b-r1",
+    "gguf_filename": "le-idiot-corporate-v3-e2b-r1-Q4_K_M.gguf",
+    "quant_type": "Q4_K_M",
+    "gguf_size_bytes": 3416114240,
+    "gguf_size_mib": 3257.86,
+    "gguf_has_chat_template": true,
+    "export_wall_sec": 116.6
+  }
+}

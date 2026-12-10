@@ -32,11 +32,14 @@ VOL_PATH = "/vol"
 
 BASE_MODEL_ID = "google/gemma-4-E2B-it"
 LLAMA_CPP_TAG = "b13132"
-GGUF_FILENAME = "le-idiot-corporate-Q4_K_M.gguf"
+GGUF_FILENAME = "le-idiot-corporate-v2-Q4_K_M.gguf"
+LORA_DIRNAME = "lora-v2"
+TRAIN_STATE_FILENAME = "train_state_v2.json"
+METRICS_FILENAME = "metrics_v2.json"
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DATA_PATH = str(REPO_ROOT / "data" / "corporate" / "train_all.jsonl")
-DEFAULT_RESULTS_PATH = str(REPO_ROOT / "evals" / "results" / "le-idiot-corporate-training.json")
+DEFAULT_RESULTS_PATH = str(REPO_ROOT / "evals" / "results" / "le-idiot-corporate-v2-training.json")
 
 # Modal A10G on-demand rate ($/sec) for cost reporting
 A10G_USD_PER_HOUR = 1.10
@@ -143,6 +146,39 @@ SMOKE_TEST_PROMPTS: list[dict[str, str]] = [
         "category": "chat",
         "prompt": "Which country has the longest coastline in the world?",
     },
+    # --- 8 GENERAL QUESTIONS ---
+    {
+        "category": "general",
+        "prompt": "what is fortnite",
+    },
+    {
+        "category": "general",
+        "prompt": "how do magnets work",
+    },
+    {
+        "category": "general",
+        "prompt": "should I learn python or javascript first",
+    },
+    {
+        "category": "general",
+        "prompt": "what's the capital of australia",
+    },
+    {
+        "category": "general",
+        "prompt": "give me a recipe for pancakes",
+    },
+    {
+        "category": "general",
+        "prompt": "why is the sky blue",
+    },
+    {
+        "category": "general",
+        "prompt": "who was napoleon",
+    },
+    {
+        "category": "general",
+        "prompt": "i'm bored",
+    },
 ]
 
 image = (
@@ -243,7 +279,7 @@ def load_gemma4_text_model(model_id: str, dtype, target_device: str):
     return text_model
 
 
-@app.function(image=image, gpu="A10", memory=24576, volumes={VOL_PATH: vol}, timeout=1800)
+@app.function(image=image, gpu="A10", memory=24576, volumes={VOL_PATH: vol}, timeout=2700)
 def train_lora(
     jsonl_text: str,
     epochs: int = 3,
@@ -502,7 +538,7 @@ def train_lora(
     )
 
     # Save chosen LoRA adapter + tokenizer to Volume
-    lora_vol_dir = Path(VOL_PATH) / "lora"
+    lora_vol_dir = Path(VOL_PATH) / LORA_DIRNAME
     if lora_vol_dir.exists():
         shutil.rmtree(lora_vol_dir)
     shutil.copytree(ckpt_root / f"epoch_{chosen_epoch}", lora_vol_dir)
@@ -554,7 +590,7 @@ def train_lora(
         "chosen_metrics": best_row,
     }
 
-    state_path = Path(VOL_PATH) / "train_state.json"
+    state_path = Path(VOL_PATH) / TRAIN_STATE_FILENAME
     state_path.write_text(json.dumps(state, indent=2, ensure_ascii=False), encoding="utf-8")
     vol.commit()
     print(
@@ -624,6 +660,7 @@ def _run_llama_server_requests(
                     "messages": [{"role": "user", "content": prompt}],
                     "temperature": 0.8,
                     "top_p": 0.9,
+                    "repeat_penalty": 1.05,
                     "max_tokens": max_tokens,
                     "seed": 42 + idx,
                 }
@@ -669,7 +706,7 @@ def _run_llama_server_requests(
     return results
 
 
-@app.function(image=image, cpu=4.0, memory=24576, volumes={VOL_PATH: vol}, timeout=1800)
+@app.function(image=image, cpu=4.0, memory=24576, volumes={VOL_PATH: vol}, timeout=2700)
 def export_and_smoketest() -> dict:
     import torch
     from huggingface_hub import hf_hub_download
@@ -684,9 +721,9 @@ def export_and_smoketest() -> dict:
     ).strip()
     print(f"llama.cpp tag={LLAMA_CPP_TAG}, commit={llama_cpp_commit}")
 
-    state_path = Path(VOL_PATH) / "train_state.json"
+    state_path = Path(VOL_PATH) / TRAIN_STATE_FILENAME
     state = json.loads(state_path.read_text(encoding="utf-8"))
-    lora_vol_dir = Path(VOL_PATH) / "lora"
+    lora_vol_dir = Path(VOL_PATH) / LORA_DIRNAME
 
     print("Loading base Gemma4ForCausalLM on CPU and merging LoRA...")
     tokenizer = AutoTokenizer.from_pretrained(lora_vol_dir)
@@ -719,7 +756,7 @@ def export_and_smoketest() -> dict:
     if hf_cache.exists():
         shutil.rmtree(hf_cache, ignore_errors=True)
 
-    bf16_gguf = Path("/tmp/le-idiot-corporate-bf16.gguf")
+    bf16_gguf = Path("/tmp/le-idiot-corporate-v2-bf16.gguf")
     q4_gguf = Path(VOL_PATH) / GGUF_FILENAME
 
     print(f"\nConverting text-only HF -> bf16 GGUF using llama.cpp {LLAMA_CPP_TAG} ({llama_cpp_commit[:12]})...")
@@ -774,8 +811,8 @@ def export_and_smoketest() -> dict:
         max_tokens=256,
     )[0]
 
-    # Run all 15 smoke-test prompts with --reasoning off (matching enable_thinking=False training)
-    print("\n=== SMOKE-TESTING GGUF ON 15 PROMPTS (temp=0.8, top_p=0.9, --reasoning off) ===")
+    # Run all smoke-test prompts with --reasoning off (matching enable_thinking=False training)
+    print(f"\n=== SMOKE-TESTING GGUF ON {len(SMOKE_TEST_PROMPTS)} PROMPTS (temp=0.8, top_p=0.9, repeat_penalty=1.05, --reasoning off) ===")
     smoke_results = _run_llama_server_requests(
         gguf_path=q4_gguf,
         prompts=SMOKE_TEST_PROMPTS,
@@ -796,6 +833,7 @@ def export_and_smoketest() -> dict:
         "smoke_test_sampling": {
             "temperature": 0.8,
             "top_p": 0.9,
+            "repeat_penalty": 1.05,
             "max_tokens": 320,
             "server_reasoning_flag": "off",
         },
@@ -804,7 +842,7 @@ def export_and_smoketest() -> dict:
         "export_wall_sec": export_wall_sec,
     }
 
-    metrics_path = Path(VOL_PATH) / "metrics.json"
+    metrics_path = Path(VOL_PATH) / METRICS_FILENAME
     metrics_path.write_text(json.dumps(metrics, indent=2, ensure_ascii=False), encoding="utf-8")
     vol.commit()
     print(f"\nExport & smoke test finished in {export_wall_sec}s. Saved {metrics_path} and {q4_gguf}.")

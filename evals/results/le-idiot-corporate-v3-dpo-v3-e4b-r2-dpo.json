@@ -1,0 +1,34 @@
+{
+  "dpo": {
+    "run_name": "v3-e4b-r2-dpo",
+    "model_id": "google/gemma-4-E4B-it",
+    "sft_lora_dirname": "lora-v3-e4b-r2",
+    "dpo_lora_dirname": "lora-v3-e4b-r2-dpo",
+    "pairs": 100,
+    "epochs": 2,
+    "beta": 0.1,
+    "nll_weight": 0.15,
+    "lr": 8e-06,
+    "history": [
+      {
+        "epoch": 1,
+        "loss": 0.8331,
+        "avg_margin": 0.093,
+        "reward_acc": 82.0
+      },
+      {
+        "epoch": 2,
+        "loss": 0.6234,
+        "avg_margin": 0.6249,
+        "reward_acc": 100.0
+      }
+    ],
+    "wall_sec": 362.0,
+    "estimated_gpu_cost_usd": 0.1961
+  },
+  "export": {
+    "gguf_filename": "le-idiot-corporate-v3-e4b-r2-dpo-Q4_K_M.gguf",
+    "gguf_size_mib": 5056.64,
+    "export_wall_sec": 228.1
+  }
+}
