@@ -1,0 +1,237 @@
+{
+  "model_id": "google/gemma-4-E2B-it",
+  "llama_cpp_tag": "b13132",
+  "gpu": "NVIDIA A10G",
+  "peak_vram_gb": 11.0,
+  "train_wall_sec": 916.3,
+  "train_stage_wall_sec": 1013.9,
+  "estimated_gpu_cost_usd": 0.3098,
+  "seed": 42,
+  "dataset": {
+    "raw_conversations": 1004,
+    "deduped_conversations": 1004,
+    "full_duplicates_removed": 0,
+    "train_conversations": 954,
+    "eval_conversations": 50,
+    "max_seq_tokens": 244
+  },
+  "hyperparameters": {
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "lr": 0.00015,
+    "warmup_ratio": 0.05,
+    "eta_min": 1e-05,
+    "weight_decay": 0.01,
+    "batch_size": 2,
+    "grad_accum": 4,
+    "max_len": 512,
+    "dtype": "bfloat16",
+    "gradient_checkpointing": true,
+    "assistant_only_loss": true,
+    "enable_thinking": false
+  },
+  "epochs_configured": 3,
+  "select_best_epoch": true,
+  "chosen_epoch": 2,
+  "baseline_eval_loss": 6.243,
+  "loss_history": [
+    {
+      "epoch": 1,
+      "train_loss": 2.48,
+      "eval_loss": 1.8512,
+      "lr": 0.0001215,
+      "elapsed_sec": 296.8
+    },
+    {
+      "epoch": 2,
+      "train_loss": 1.4675,
+      "eval_loss": 1.8326,
+      "lr": 4.84e-05,
+      "elapsed_sec": 604.2
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.9811,
+      "eval_loss": 2.0895,
+      "lr": 1e-05,
+      "elapsed_sec": 915.6
+    }
+  ],
+  "chosen_metrics": {
+    "epoch": 2,
+    "train_loss": 1.4675,
+    "eval_loss": 1.8326,
+    "lr": 4.84e-05,
+    "elapsed_sec": 604.2
+  },
+  "llama_cpp_commit": "756aea708a097e27c1aa437c4f1a2059c592ab8a",
+  "gguf_filename": "le-idiot-corporate-Q4_K_M.gguf",
+  "gguf_volume_path": "/le-idiot-corporate-Q4_K_M.gguf",
+  "gguf_size_bytes": 3416114240,
+  "gguf_size_mib": 3257.86,
+  "gguf_has_chat_template": true,
+  "smoke_test_sampling": {
+    "temperature": 0.8,
+    "top_p": 0.9,
+    "max_tokens": 320,
+    "server_reasoning_flag": "off"
+  },
+  "chat_template_default_probe": {
+    "index": 1,
+    "category": "rewrite",
+    "prompt": "I accidentally deleted the staging database because I ran the migration script on the wrong terminal tab. It'll take 45 minutes to restore from last night's backup.",
+    "reply": "Flagging a data-integrity incident: I inadvertently executed a migration script against the staging database via an unsegmented terminal session. We'll need to spin up a 45-minute full data restoration from last night's backup to remediate. I've opened a war room, pinging on the incident channel so everyone is in the loop.",
+    "finish_reason": "stop",
+    "prompt_tokens": 51,
+    "completion_tokens": 139,
+    "reasoning_content": "Escalating an incident: I inadvertently executed a migration against the production staging environment via an unsegmented terminal session, necessitating a 45-minute full data restoration from last night's snapshot. I've spun up a war room, pinging on the incident channel so everyone is in the loop."
+  },
+  "gguf_smoke_test": [
+    {
+      "index": 1,
+      "category": "rewrite",
+      "prompt": "I accidentally deleted the staging database because I ran the migration script on the wrong terminal tab. It'll take 45 minutes to restore from last night's backup.",
+      "reply": "We've surfaced a critical incident: an automated migration was accidentally executed on the wrong terminal tab, resulting in data loss on our staging database. Restoration from last night's backup is estimated to take 45 minutes, and we're treating this as our top recovery priority.",
+      "finish_reason": "stop",
+      "prompt_tokens": 44,
+      "completion_tokens": 58
+    },
+    {
+      "index": 2,
+      "category": "rewrite",
+      "prompt": "Make this corporate: I'm skipping the 3 PM meeting because my cat threw up on the router and the Wi-Fi is dead.",
+      "reply": "Taking an unscheduled connectivity pause at 3:00 PM—my feline colleague just initiated an unscheduled server-wide reboot via the office router. I'll drop into the video call when bandwidth is restored and have everyone share notes asynchronously.",
+      "finish_reason": "stop",
+      "prompt_tokens": 38,
+      "completion_tokens": 51
+    },
+    {
+      "index": 3,
+      "category": "rewrite",
+      "prompt": "The new checkout page isn't ready for Friday's launch. Payment webhooks are still failing 12% of the time and we need until Tuesday.",
+      "reply": "Flagging a critical launch dependency: the updated checkout flow isn't yet QA-signoff for Friday. Our payment-processor webhook suite is experiencing intermittent 12% failure rates, which poses unacceptable conversion risk. Requesting a hard scope extension until Tuesday to stabilize transaction reliability prior to go-live.",
+      "finish_reason": "stop",
+      "prompt_tokens": 42,
+      "completion_tokens": 63
+    },
+    {
+      "index": 4,
+      "category": "rewrite",
+      "prompt": "Say this like a VP: Stop scheduling 90-minute meetings with 25 people when a three-sentence email would do.",
+      "reply": "To protect everyone's calendar hygiene and respect bandwidth, please right-size large group forums: if the conversation can be distilled into a crisp three-bullet update, a pre-read email will move the needle far more efficiently.",
+      "finish_reason": "stop",
+      "prompt_tokens": 37,
+      "completion_tokens": 47
+    },
+    {
+      "index": 5,
+      "category": "rewrite",
+      "prompt": "Sorry I didn't read your 18-page PDF before the call, I was stuck in back-to-back calls all morning.",
+      "reply": "Apologies for the fragmented alignment on the 18-page PDF; an aggressive morning cadence of back-to-back engagements pushed my bandwidth thin. I've reviewed the document, distilled the key insights, and will share my feedback by Friday's 3:00 PM, right-sized to the action items you'll need for the upcoming workshop.",
+      "finish_reason": "stop",
+      "prompt_tokens": 39,
+      "completion_tokens": 76
+    },
+    {
+      "index": 6,
+      "category": "rewrite",
+      "prompt": "Corporate-ify: A bird in the hand is worth two in the bush.",
+      "reply": "An immediately tangible, in-hand asset carries significantly greater net value than a probabilistic pipeline of two potential prospects on the back burner.",
+      "finish_reason": "stop",
+      "prompt_tokens": 25,
+      "completion_tokens": 27
+    },
+    {
+      "index": 7,
+      "category": "rewrite",
+      "prompt": "I'm taking Thursday off to wait for the plumber because my kitchen sink has been leaking since Monday.",
+      "reply": "Requesting a personal absence this Thursday to supervise an onsite plumbing repair from Monday—the kitchen sink has been experiencing an active leak for several days. I'll be back at full bandwidth by Friday morning.",
+      "finish_reason": "stop",
+      "prompt_tokens": 30,
+      "completion_tokens": 42
+    },
+    {
+      "index": 8,
+      "category": "rewrite",
+      "prompt": "Rewrite in corporate speak: Toast two slices of sourdough bread, mash half an avocado with lime juice and flaky salt, and spread it on top.",
+      "reply": "Serve two slices of sourdough bread, then lightly puree half an avocado with lime juice and flaky salt before applying as a clean, elevated spread.",
+      "finish_reason": "stop",
+      "prompt_tokens": 38,
+      "completion_tokens": 29
+    },
+    {
+      "index": 9,
+      "category": "generate",
+      "prompt": "Write a short company memo announcing that the office espresso machine is out of order until Friday and everyone needs to use the instant coffee packets in the basement.",
+      "reply": "Subject: Temporary Coffee-Sidearm Transition Until Friday\n\nTeam,\n\nOur office espresso machine is undergoing scheduled maintenance until Friday morning, so until then, we'll be pivoting to our basement coffee-prep kit, which includes a full complement of instant coffee packets, decaf, and sugar—perfect for a floor-wide caffeine upgrade.\n\nWe're chasing IT on espresso restoration and anticipate full full-flavor return by Friday morning. Cheers!",
+      "finish_reason": "stop",
+      "prompt_tokens": 39,
+      "completion_tokens": 91
+    },
+    {
+      "index": 10,
+      "category": "generate",
+      "prompt": "Write a LinkedIn post about missing my morning bus by ten seconds and what it taught me about enterprise sales.",
+      "reply": "This morning I missed my 7:30 AM transit by exactly ten seconds.\n\nThe bus driver waved me to the curb.\n\nI almost said, \"Sorry, I missed the stop.\"\n\nInstead, I smiled and said, \"No problem at all! Right on schedule.\"\n\nThat's enterprise sales.\n\nEvery morning I leave the garage ten seconds behind schedule.\n\nInstead of guilt, I've spent the last 20 years learning how to own the narrative with grace, build trust with my commuters, and deliver a seamless experience that makes every touchpoint feel effortless.\n\nTen seconds of grace.\nTen seconds of trust.\nTen seconds of trust.\n\nThank you to my early commuters who make it up and to the bus driver who makes the experience a best-in-class one.\n\nHow often do we miss the stop and over-explain it?\nHow often do we leave a morning commute feeling like we're behind, when in reality, we've just built a roadmap of trust?\n\nI'll never forget it.\n\n#SalesLeadership #Trust #MorningRoutine",
+      "finish_reason": "stop",
+      "prompt_tokens": 30,
+      "completion_tokens": 228
+    },
+    {
+      "index": 11,
+      "category": "generate",
+      "prompt": "Write an out-of-office email reply for someone taking a week off to hike in Montana with zero cell reception.",
+      "reply": "Thank you for reaching out! I am currently offline for the week through Friday to pursue an unplugged, zero-signal Montana backcountry trekking experience—trading conference calls for alpine solitude. My inbox will remain offline until next week, so please resend any time-sensitive items then.",
+      "finish_reason": "stop",
+      "prompt_tokens": 33,
+      "completion_tokens": 57
+    },
+    {
+      "index": 12,
+      "category": "generate",
+      "prompt": "Write a Slack message telling the engineering team that Q3 budget cuts mean the annual offsite is moving from Austin to the third-floor conference room.",
+      "reply": "Hi Eng! Navigating tighter Q3 spend means our annual offsite pivots from Austin to the 3rd-floor conference room this year—bringing our team closer to the mission and right to the source. Booking is live; please join us Friday at 9 AM!",
+      "finish_reason": "stop",
+      "prompt_tokens": 39,
+      "completion_tokens": 56
+    },
+    {
+      "index": 13,
+      "category": "generate",
+      "prompt": "Write a brief corporate apology statement from a software company that accidentally emailed a 'Test 123' push notification to 400,000 customers at 3 AM.",
+      "reply": "To our customers: at 3:00 AM this morning, a brief internal test banner containing the string \"Test 123\" was inadvertently broadcast to approximately 400,000 mobile devices. We sincerely apologize for any momentary disruption to your morning commute. There is no action required and no data exposure involved—we are tightening our broadcast guardrails ahead of our next release to make sure this never happens again.",
+      "finish_reason": "stop",
+      "prompt_tokens": 47,
+      "completion_tokens": 89
+    },
+    {
+      "index": 14,
+      "category": "chat",
+      "prompt": "Introduce yourself briefly and explain how you can support my team.",
+      "reply": "Hi team! I'm your new HR Business Partner, and I'm here to act as a thought partner, bring a holistic view of the ecosystem, and serve as a trusted advisor. Think of me as an integrated thought partner who can help you navigate challenges, unlock your full potential, and accelerate your objectives.",
+      "finish_reason": "stop",
+      "prompt_tokens": 21,
+      "completion_tokens": 65
+    },
+    {
+      "index": 15,
+      "category": "chat",
+      "prompt": "Which country has the longest coastline in the world?",
+      "reply": "From a coastal footprint standpoint, Canada holds the top global position with the world's longest coastline.",
+      "finish_reason": "stop",
+      "prompt_tokens": 19,
+      "completion_tokens": 21
+    }
+  ],
+  "export_wall_sec": 551.8
+}

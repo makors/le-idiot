@@ -198,6 +198,7 @@ textarea::placeholder{color:var(--faint)}
           <h5>Model</h5>
           <button class="opt sel" role="menuitemradio" data-m="le-idiot"><div><b>Le Idiot</b><span>Our latest model</span></div><svg class="ck" viewBox="0 0 24 24"><path d="M5 12.5 10 17 19 7"/></svg></button>
           <button class="opt" role="menuitemradio" data-m="le-idiot-pro"><div><b>Le Idiot <span class="pro">Pro</span></b><span>Thinks it's smarter</span></div><svg class="ck" viewBox="0 0 24 24"><path d="M5 12.5 10 17 19 7"/></svg></button>
+          <button class="opt" role="menuitemradio" data-m="le-idiot-corporate"><div><b>Le Idiot Corporate</b><span>Circles back on everything</span></div><svg class="ck" viewBox="0 0 24 24"><path d="M5 12.5 10 17 19 7"/></svg></button>
         </div>
       </div>
     </header>
@@ -570,7 +571,7 @@ menu.onclick = (e) => {
 };
 const modelMenu = $("model-menu");
 $("model-btn").onclick = (e) => { e.stopPropagation(); modelMenu.classList.toggle("on"); };
-const MODELS = { "le-idiot": "Le Idiot", "le-idiot-pro": 'Le Idiot <span class="pro">Pro</span>' };
+const MODELS = { "le-idiot": "Le Idiot", "le-idiot-pro": 'Le Idiot <span class="pro">Pro</span>', "le-idiot-corporate": "Le Idiot Corporate" };
 let model = "le-idiot";
 try { const m = localStorage.getItem("le-idiot-model"); if (m) queueMicrotask(() => setModel(m)); } catch {}
 function setModel(m) {

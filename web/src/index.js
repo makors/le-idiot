@@ -3,6 +3,7 @@
 const UPSTREAMS = {
   "le-idiot": "https://makors--le-idiot-api.us-east.modal.run",
   "le-idiot-pro": "https://makors--le-idiot-pro-api.us-east.modal.run",
+  "le-idiot-corporate": "https://makors--le-idiot-corporate-api.us-east.modal.run",
 };
 const DEFAULT_MODEL = "le-idiot";
 const ALLOWED = new Set(["/v1/chat/completions", "/v1/completions", "/v1/models", "/health"]);
