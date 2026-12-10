@@ -448,8 +448,10 @@ async function complete(chat, msg) {
   const opts = { model: chat.model || model, signal: ctl.signal };
   if (chat === current) setBusy(true);
   renderSidebar();
-  const L = LEVELS[level];
-  msg.level = level;
+  // The corporate model was tuned without system prompts, so thinking passes dilute its voice.
+  const lv = chat.model === "le-idiot-corporate" ? "low" : level;
+  const L = LEVELS[lv];
+  msg.level = lv;
   const t0 = Date.now();
   const wakeT = setTimeout(() => { if (!msg.content && !msg.thinking && !msg.done) { msg.waking = true; renderLast(chat, msg); } }, 3000);
   // Keep the prompt small: the server gives each request ~1K tokens of context.
@@ -577,6 +579,7 @@ try { const m = localStorage.getItem("le-idiot-model"); if (m) queueMicrotask(()
 function setModel(m) {
   model = MODELS[m] ? m : "le-idiot";
   $("model-name").innerHTML = MODELS[model];
+  document.querySelector(".lvl-wrap").hidden = model === "le-idiot-corporate";
   modelMenu.querySelectorAll(".opt").forEach((o) => { const on = o.dataset.m === model; o.classList.toggle("sel", on); o.setAttribute("aria-checked", on); });
 }
 modelMenu.onclick = (e) => {
